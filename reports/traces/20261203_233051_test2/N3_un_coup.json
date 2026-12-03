@@ -1,0 +1,39 @@
+{
+  "question": "N3",
+  "reference": 64500.0,
+  "systeme": "un_coup",
+  "valeur": 64500.0,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 3.6,
+  "tokens_entree": 1320,
+  "tokens_sortie": 661,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask_base = (\n        (df[\"nature_mutation\"] == \"Vente\") &\n        (df[\"annee\"] == 2021) &\n        (df[\"arrondissement\"] == 3) &\n        df[\"valeur_fonciere\"].notna() &\n        (df[\"surface_reelle_bati\"] > 0)\n    )\n    \n    df_b = df[mask_base].copy()\n    \n    counts = (\n        df_b.assign(\n            est_appart=df_b[\"type_local\"].eq(\"Appartement\"),\n            est_maison=df_b[\"type_local\"].eq(\"Maison\"),\n            est_autre=df_b[\"type_local\"].isin([\"Local industriel. commercial ou assimilé\"])\n        )\n        .groupby(\"id_mutation\")\n        .agg(\n            nb_appart=(\"est_appart\", \"sum\"),\n            nb_maison=(\"est_maison\", \"sum\"),\n            nb_autre=(\"est_autre\", \"sum\")\n        )\n    )\n    \n    valid_mutations = counts.index[\n        (counts[\"nb_appart\"] == 1) &\n        (counts[\"nb_maison\"] == 0) &\n        (counts[\"nb_autre\"] == 0)\n    ]\n    \n    df_app = df_b[\n        df_b[\"id_mutation\"].isin(valid_mutations) &\n        (df_b[\"type_local\"] == \"Appartement\") &\n        (df_b[\"nombre_pieces_principales\"] == 2)\n    ]\n    \n    valeur_mediane = float(df_app[\"valeur_fonciere\"].median())\n    ids_utilises = df_app[\"id_mutation\"].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2021,\n            \"arrondissement\": 3,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 2,\n            \"autre_condition\": None\n        }\n    }\n",
+      "explication": "Le calcul isole les ventes de 2021 dans le 3e arrondissement, filtre les appartements uniques de 2 pièces sans autres biens principaux associés, puis calcule la médiane des valeurs foncières correspondantes.",
+      "resultat": {
+        "valeur": 64500.0,
+        "unite": "eur",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2021,
+          "arrondissement": 3,
+          "type_bien": "Appartement",
+          "pieces": 2,
+          "autre_condition": null
+        },
+        "nb_ids": 218,
+        "nb_ids_distincts": 218
+      },
+      "problemes": [],
+      "duree_modele_s": 2.546355600003153,
+      "duree_execution_s": 0.8857372000347823,
+      "tokens_entree": 1320,
+      "tokens_sortie": 661
+    }
+  ]
+}

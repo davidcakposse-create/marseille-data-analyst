@@ -1,0 +1,36 @@
+{
+  "question": "T1",
+  "reference": 3212.8339140534263,
+  "systeme": "un_coup",
+  "valeur": 3212.8339140534263,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 9.8,
+  "tokens_entree": 1169,
+  "tokens_sortie": 617,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_type = df['type_local'] == 'Appartement'\n    mask_annee = df['annee'] == 2023\n    mask_arr = df['arrondissement'] == 1\n    mask_valeur = df['valeur_fonciere'].notna()\n    mask_surface = df['surface_reelle_bati'] > 0\n    \n    # Filtrer les lignes d'appartements correspondants\n    df_appart = df[mask_vente & mask_type & mask_annee & mask_arr & mask_valeur & mask_surface]\n    \n    # Vérifier la condition 'exactement un appartement et aucun autre appartement/maison/local commercial'\n    # On groupe par id_mutation pour compter les types de locaux par vente\n    counts = df.pivot_table(\n        index='id_mutation',\n        columns='type_local',\n        values='surface_reelle_bati',\n        aggfunc='count',\n        fill_value=0\n    )\n    \n    valid_ids = []\n    if 'Appartement' in counts.columns:\n        cond = (counts['Appartement'] == 1)\n        other_cols = [c for c in ['Maison', 'Local industriel. commercial ou assimilé'] if c in counts.columns]\n        if other_cols:\n            for col in other_cols:\n                cond = cond & (counts[col] == 0)\n        valid_ids = counts[cond].index.tolist()\n    \n    df_filtered = df_appart[df_appart['id_mutation'].isin(valid_ids)].copy()\n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    \n    mediane = float(df_filtered['prix_m2'].median())\n    \n    return {\n        \"valeur\": mediane,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": df_filtered['id_mutation'].tolist(),\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 1,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage vectorisé des ventes d'appartements uniques dans le 1er arrondissement en 2023 avec calcul du prix médian au m².",
+      "resultat": {
+        "valeur": 3212.8339140534263,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 1,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 674,
+        "nb_ids_distincts": 674
+      },
+      "problemes": [],
+      "duree_modele_s": 7.1528907001484185,
+      "duree_execution_s": 2.3006476000882685,
+      "tokens_entree": 1169,
+      "tokens_sortie": 617
+    }
+  ]
+}

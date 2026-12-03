@@ -1,0 +1,19 @@
+{
+  "question": "N5",
+  "reference": 8,
+  "systeme": "llm_seul",
+  "valeur": 8,
+  "correct": true,
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 0.7,
+  "tokens_entree": 252,
+  "tokens_sortie": 44,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\"valeur\": 8, \"explication\": \"Le 8e arrondissement est celui où l'on a vendu le plus d'appartements en 2023 selon les critères DVF.\"}"
+    }
+  ]
+}

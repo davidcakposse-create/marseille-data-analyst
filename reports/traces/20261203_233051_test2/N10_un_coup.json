@@ -1,0 +1,42 @@
+{
+  "question": "N10",
+  "reference": 3506.1433664374836,
+  "systeme": "un_coup",
+  "valeur": 3506.14,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 5.0,
+  "tokens_entree": 1339,
+  "tokens_sortie": 750,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)].copy()\n    \n    comptes = df_vente.assign(\n        is_appart=df_vente['type_local'].eq('Appartement'),\n        is_maison=df_vente['type_local'].eq('Maison'),\n        is_autre=df_vente['type_local'].isin(['Local industriel. commercial ou assimilé'])\n    ).groupby('id_mutation')[['is_appart', 'is_maison', 'is_autre']].sum()\n    \n    valid_ids = comptes[comptes['is_autre'].eq(0) & ((comptes['is_appart'].eq(1) & comptes['is_maison'].eq(0)) | (comptes['is_appart'].eq(0) & comptes['is_maison'].eq(1)))].index\n    \n    df_filtre = df_vente[df_vente['id_mutation'].isin(valid_ids)].copy()\n    df_filtre['prix_m2'] = df_filtre['valeur_fonciere'] / df_filtre['surface_reelle_bati']\n    \n    mask_7_2023 = df_filtre['annee'].eq(2023) & df_filtre['arrondissement'].eq(7) & df_filtre['type_local'].eq('Appartement')\n    mask_15_2023 = df_filtre['annee'].eq(2023) & df_filtre['arrondissement'].eq(15) & df_filtre['type_local'].eq('Appartement')\n    \n    med_7 = df_filtre.loc[mask_7_2023, 'prix_m2'].median()\n    med_15 = df_filtre.loc[mask_15_2023, 'prix_m2'].median()\n    \n    ecart = float(med_7 - med_15)\n    \n    ids_utilises = df_filtre.loc[mask_7_2023 | mask_15_2023, 'id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": round(ecart, 2),\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"autre\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": [7, 15],\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Calcul du prix médian au m² des appartements en 2023 pour les 7e et 15e arrondissements selon les règles de filtrage des ventes uniques, puis calcul de l'écart (7e moins 15e).",
+      "resultat": {
+        "valeur": 3506.14,
+        "unite": "eur_m2",
+        "statistique": "autre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": [
+            7,
+            15
+          ],
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 1015,
+        "nb_ids_distincts": 1015
+      },
+      "problemes": [],
+      "duree_modele_s": 3.4727880998980254,
+      "duree_execution_s": 1.3524825000204146,
+      "tokens_entree": 1339,
+      "tokens_sortie": 750
+    }
+  ]
+}

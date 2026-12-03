@@ -1,0 +1,39 @@
+{
+  "question": "D3",
+  "reference": 63.0,
+  "systeme": "un_coup",
+  "valeur": 64.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 9.7,
+  "tokens_entree": 1118,
+  "tokens_sortie": 493,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\n\ndef analyse(df):\n    df_v = df[\n        (df['nature_mutation'] == 'Vente')\n        & (df['annee'] == 2024)\n        & (df['arrondissement'] == 5)\n        & (df['type_local'] == 'Appartement')\n        & (df['valeur_fonciere'].notna())\n        & (df['surface_reelle_bati'].notna())\n        & (df['surface_reelle_bati'] > 0)\n        & (df['nombre_pieces_principales'] == 3)\n    ].copy()\n\n    valid_ids = (\n        df_v.groupby('id_mutation')\n        .filter(\n            lambda g:\n            (g['type_local'] == 'Appartement').sum() == 1\n            and (g['type_local'] == 'Maison').sum() == 0\n            and (\n                g['type_local'] == 'Local industriel. commercial ou assimilé'\n            ).sum()\n            == 0\n        )['id_mutation']\n        .unique()\n    )\n\n    df_filtered = df_v[df_v['id_mutation'].isin(valid_ids)]\n\n    valeur_mediane = float(df_filtered['surface_reelle_bati'].median())\n\n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"m2\",\n        \"ids_ventes\": df_filtered['id_mutation'].tolist(),\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\",\n        },\n    }\n",
+      "explication": "Filtrage des ventes d'appartements de 3 pièces dans le 5e arrondissement en 2024 avec des conditions de surface et de prix valides, puis calcul de la surface médiane.",
+      "resultat": {
+        "valeur": 64.0,
+        "unite": "m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 283,
+        "nb_ids_distincts": 283
+      },
+      "problemes": [
+        "1 ventes ne sont pas dans arrondissement = [5].",
+        "12 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (un seul bien de ce type, aucun autre appartement, maison ou local, prix et surface renseignés)."
+      ],
+      "duree_modele_s": 7.736447599949315,
+      "duree_execution_s": 1.8235708998981863,
+      "tokens_entree": 1118,
+      "tokens_sortie": 493
+    }
+  ]
+}

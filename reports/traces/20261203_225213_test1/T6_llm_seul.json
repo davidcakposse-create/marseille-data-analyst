@@ -1,0 +1,19 @@
+{
+  "question": "T6",
+  "reference": 1232,
+  "systeme": "llm_seul",
+  "valeur": 2154,
+  "correct": false,
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 22.0,
+  "tokens_entree": 246,
+  "tokens_sortie": 57,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 2154,\n  \"explication\": \"Le nombre de ventes de maisons à Marseille en 2023 répondant aux critères stricts de la base DVF s'élève à 2154.\"\n}"
+    }
+  ]
+}

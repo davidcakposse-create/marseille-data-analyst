@@ -1,0 +1,36 @@
+{
+  "question": "D1",
+  "reference": 4285.714285714285,
+  "systeme": "un_coup",
+  "valeur": 4285.71,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 25.8,
+  "tokens_entree": 1142,
+  "tokens_sortie": 532,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    df_appt = df_vente[(df_vente['type_local'] == 'Appartement') & (df_vente['valeur_fonciere'].notna()) & (df_vente['surface_reelle_bati'] > 0)].copy()\n    \n    mutation_counts = df_vente.groupby('id_mutation')['type_local'].value_counts().unstack(fill_value=0)\n    if 'Appartement' in mutation_counts.columns:\n        valid_mutations = mutation_counts[\n            (mutation_counts['Appartement'] == 1) &\n            (mutation_counts.get('Maison', 0) == 0) &\n            (mutation_counts.get('Local industriel. commercial ou assimilé', 0) == 0)\n        ].index\n    else:\n        valid_mutations = []\n\n    target_df = df_appt[\n        (df_appt['id_mutation'].isin(valid_mutations)) &\n        (df_appt['annee'] == 2024) &\n        (df_appt['arrondissement'] == 8)\n    ].copy()\n\n    target_df['prix_m2'] = target_df['valeur_fonciere'] / target_df['surface_reelle_bati']\n    valeur_mediane = float(target_df['prix_m2'].median())\n    ids_utilises = target_df['id_mutation'].tolist()\n\n    return {\n        \"valeur\": round(valeur_mediane, 2),\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Filtrage des ventes d'appartements uniques dans le 8e arrondissement pour l'année 2024, calcul du prix au m² pour chaque bien et calcul de la médiane.",
+      "resultat": {
+        "valeur": 4285.71,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 8,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1070,
+        "nb_ids_distincts": 1070
+      },
+      "problemes": [],
+      "duree_modele_s": 22.74344029999338,
+      "duree_execution_s": 2.597459099953994,
+      "tokens_entree": 1142,
+      "tokens_sortie": 532
+    }
+  ]
+}

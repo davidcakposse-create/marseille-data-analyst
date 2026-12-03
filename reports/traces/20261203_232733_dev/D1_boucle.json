@@ -1,0 +1,79 @@
+{
+  "question": "D1",
+  "reference": 4285.714285714285,
+  "systeme": "boucle",
+  "valeur": 4285.714285714285,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 3,
+  "duree_s": 39.6,
+  "tokens_entree": 5415,
+  "tokens_sortie": 2084,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Appartement') &\n        (df['annee'] == 2024) &\n        (df['arrondissement'] == 8) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df[mask].copy()\n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    \n    mediane_prix_m2 = float(df_filtered['prix_m2'].median())\n    ids = df_filtered['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": mediane_prix_m2,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": \"nature_mutation == 'Vente', prix et surface valides > 0\"\n        }\n    }",
+      "explication": "Filtrage vectorisé sur les ventes d'appartements dans le 8e arrondissement en 2024 avec prix et surface valides, puis calcul de la médiane du prix au m².",
+      "resultat": {
+        "valeur": 4624.047619047619,
+        "unite": "eur_m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 8,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": "nature_mutation == 'Vente', prix et surface valides > 0"
+        },
+        "nb_ids": 1302,
+        "nb_ids_distincts": 1107
+      },
+      "problemes": [
+        "195 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "37 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2024-115261           Vente         255000.0                              Appartement                 44.0                        2.0   2024               8\n2024-115261           Vente         255000.0                               Dépendance                  NaN                        0.0   2024               8\n2024-115261           Vente         255000.0                              Appartement                 28.0                        1.0   2024               8\n2024-115261           Vente         255000.0                              Appartement                 28.0                        1.0   2024               8\n2024-115353           Vente         813500.0                               Dépendance                  NaN                        0.0   2024               8\n2024-115353           Vente         813500.0 Local industriel. commercial ou assimilé                 92.0                        0.0   2024               8\n2024-115353           Vente         813500.0                               Dépendance                  NaN                        0.0   2024               8\n2024-115353           Vente         813500.0                              Appartement                 53.0                        1.0   2024               8"
+      ],
+      "duree_modele_s": 2.2631111999507993,
+      "duree_execution_s": 0.895754300057888,
+      "tokens_entree": 1240,
+      "tokens_sortie": 415
+    },
+    {
+      "tentative": 2,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    # Filtrer d'abord sur la nature de la vente\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    # Identifier les types de locaux pour chaque mutation\n    is_appart = df_vente['type_local'] == 'Appartement'\n    is_maison = df_vente['type_local'] == 'Maison'\n    is_interdit = df_vente['type_local'].isin(['Appartement', 'Maison', 'Local industriel. commercial ou assimilé'])\n    \n    # Agréger par mutation pour compter les types\n    mutation_counts = df_vente.groupby('id_mutation').agg(\n        nb_appart=('type_local', lambda x: (x == 'Appartement').sum()),\n        nb_maison=('type_local', lambda x: (x == 'Maison').sum()),\n        nb_interdit=('type_local', lambda x: x.isin(['Appartement', 'Maison', 'Local industriel. commercial ou assimilé']).sum()),\n        nature=('nature_mutation', 'first'),\n        annee=('annee', 'first'),\n        arrondissement=('arrondissement', 'first')\n    )\n    \n    # Condition pour un appartement unique (exactement un appartement, aucun autre appt, maison ou local commercial)\n    valid_mutations = mutation_counts[\n        (mutation_counts['nature'] == 'Vente') &\n        (mutation_counts['nb_appart'] == 1) &\n        (mutation_counts['nb_interdit'] == 1) &\n        (mutation_counts['annee'] == 2024) &\n        (mutation_counts['arrondissement'] == 8)\n    ].index\n    \n    # Extraire la ligne exacte de l'appartement pour ces mutations\n    df_filtered = df_vente[\n        (df_vente['id_mutation'].isin(valid_mutations)) &\n        (df_vente['type_local'] == 'Appartement') &\n        (df_vente['valeur_fonciere'].notna()) &\n        (df_vente['surface_reelle_bati'].notna()) &\n        (df_vente['surface_reelle_bati'] > 0)\n    ].copy()\n    \n    # S'assurer qu'on a bien une seule ligne par id_mutation\n    df_filtered = df_filtered.drop_duplicates(subset=['id_mutation'])\n    \n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    \n    mediane_prix_m2 = float(df_filtered['prix_m2'].median())\n    ids = df_filtered['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": mediane_prix_m2,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": \"Vente d'un unique appartement sans autre appartement, maison ou local commercial, avec prix et surface valides\"\n        }\n    }",
+      "explication": "Le code filtre rigoureusement les ventes pour ne garder que celles comportant un et un seul appartement et aucun autre local interdit par les règles, puis calcule la médiane du prix au m² sur les lignes uniques correspondantes.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 2.2835302001331,
+      "duree_execution_s": 30.021613200195134,
+      "tokens_entree": 2089,
+      "tokens_sortie": 872
+    },
+    {
+      "tentative": 3,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    # Filtrer les ventes et les conditions de base\n    df_v = df[\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2024) &\n        (df['arrondissement'] == 8) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    ]\n    \n    # Calculer rapidement les types par mutation via des masques et groupby avec sum\n    is_appart = df_v['type_local'] == 'Appartement'\n    is_maison = df_v['type_local'] == 'Maison'\n    is_pro = df_v['type_local'] == 'Local industriel. commercial ou assimilé'\n    \n    g = df_v.groupby('id_mutation')\n    nb_appart = g['type_local'].apply(lambda x: (x == 'Appartement').sum()) # utilisation de sum sur booléen via groupby sum direct\n    \n    # Version entièrement vectorisée sans apply/lambda\n    df_v = df_v.copy()\n    df_v['is_appart'] = is_appart.astype(int)\n    df_v['is_maison'] = is_maison.astype(int)\n    df_v['is_pro'] = is_pro.astype(int)\n    \n    agg = df_v.groupby('id_mutation').agg(\n        nb_appart=('is_appart', 'sum'),\n        nb_maison=('is_maison', 'sum'),\n        nb_pro=('is_pro', 'sum')\n    )\n    \n    # Vente d'un appartement unique : exactement 1 appart, 0 maison, 0 pro\n    valid_ids = agg[(agg['nb_appart'] == 1) & (agg['nb_maison'] == 0) & (agg['nb_pro'] == 0)].index\n    \n    # Extraire les lignes correspondantes\n    df_filtered = df_v[(df_v['id_mutation'].isin(valid_ids)) & (df_v['type_local'] == 'Appartement')]\n    \n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    mediane = float(df_filtered['prix_m2'].median())\n    \n    return {\n        \"valeur\": mediane,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": df_filtered['id_mutation'].tolist(),\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": \"Vente d'un unique appartement sans autre bien principal ou commercial\"\n        }\n    }",
+      "explication": "Utilisation d'agrégations vectorisées rapides sur des masques booléens transformés en entiers pour identifier les mutations d'un seul appartement sans utiliser lambda.",
+      "resultat": {
+        "valeur": 4285.714285714285,
+        "unite": "eur_m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 8,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": "Vente d'un unique appartement sans autre bien principal ou commercial"
+        },
+        "nb_ids": 1070,
+        "nb_ids_distincts": 1070
+      },
+      "problemes": [],
+      "duree_modele_s": 2.1238438000436872,
+      "duree_execution_s": 1.1235370999202132,
+      "tokens_entree": 2086,
+      "tokens_sortie": 797
+    }
+  ]
+}

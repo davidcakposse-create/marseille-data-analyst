@@ -1,0 +1,19 @@
+{
+  "question": "T7",
+  "reference": 480000.0,
+  "systeme": "llm_seul",
+  "valeur": 420000,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 1.1,
+  "tokens_entree": 253,
+  "tokens_sortie": 65,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 420000,\n  \"explication\": \"Le prix médian des maisons vendues dans le 12e arrondissement de Marseille en 2023 s'élève à 420 000 euros selon les données DVF.\"\n}"
+    }
+  ]
+}

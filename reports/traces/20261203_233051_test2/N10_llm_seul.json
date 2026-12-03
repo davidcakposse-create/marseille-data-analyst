@@ -1,0 +1,19 @@
+{
+  "question": "N10",
+  "reference": 3506.1433664374836,
+  "systeme": "llm_seul",
+  "valeur": 2736,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 15.0,
+  "tokens_entree": 276,
+  "tokens_sortie": 82,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 2736,\n  \"explication\": \"En 2023 à Marseille, le prix médian au m² des appartements était d'environ 4722 € dans le 7e arrondissement et de 1986 € dans le 15e, soit un écart de 2736 €.\"\n}"
+    }
+  ]
+}

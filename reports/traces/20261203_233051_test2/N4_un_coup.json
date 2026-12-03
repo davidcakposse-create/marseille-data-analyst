@@ -1,0 +1,41 @@
+{
+  "question": "N4",
+  "reference": 95.0,
+  "systeme": "un_coup",
+  "valeur": 95.0,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 36.1,
+  "tokens_entree": 1316,
+  "tokens_sortie": 545,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    \n    counts = df_vente.assign(\n        is_maison=df_vente['type_local'].eq('Maison'),\n        is_appart=df_vente['type_local'].eq('Appartement'),\n        is_commercial=df_vente['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation').agg({\n        'is_maison': 'sum',\n        'is_appart': 'sum',\n        'is_commercial': 'sum',\n        'annee': 'first',\n        'arrondissement': 'first'\n    })\n    \n    valid_mutations = counts[\n        (counts['is_maison'].eq(1)) &\n        (counts['is_appart'].eq(0)) &\n        (counts['is_commercial'].eq(0)) &\n        (counts['annee'].eq(2024)) &\n        (counts['arrondissement'].eq(11))\n    ].index\n    \n    df_filtered = df_vente[df_vente['id_mutation'].isin(valid_mutations) & df_vente['type_local'].eq('Maison')]\n    \n    med_surface = float(df_filtered['surface_reelle_bati'].median())\n    ids_ventes = df_filtered['id_mutation'].astype(str).tolist()\n    \n    return {\n        \"valeur\": med_surface,\n        \"unite\": \"m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids_ventes,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 11,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "On filtre les ventes valides de maisons dans le 11e arrondissement pour l'année 2024 selon les règles DVF, puis on calcule la médiane de leur surface bâtie.",
+      "resultat": {
+        "valeur": 95.0,
+        "unite": "m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 11,
+          "type_bien": "Maison",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 157,
+        "nb_ids_distincts": 157
+      },
+      "problemes": [
+        "2 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2024-118983           Vente         655910.0                                      NaN                  NaN                        NaN   2024              11\n2024-118983           Vente         655910.0                                      NaN                  NaN                        NaN   2024              11\n2024-118983           Vente         655910.0                                      NaN                  NaN                        NaN   2024              11\n2024-118983           Vente         655910.0                                   Maison                 76.0                        3.0   2024              11\n2024-118983           Vente         655910.0 Local industriel. commercial ou assimilé                  NaN                        0.0   2024              11\n2024-118983           Vente         655910.0                                      NaN                  NaN                        NaN   2024              11\n2024-122205           Vente         386850.0                                   Maison                 88.0                        3.0   2024              11\n2024-122205           Vente         386850.0                                      NaN                  NaN                        NaN   2024              11\n2024-122205           Vente         386850.0 Local industriel. commercial ou assimilé                  NaN                        0.0   2024              11"
+      ],
+      "duree_modele_s": 35.0181551000569,
+      "duree_execution_s": 0.9539122998248786,
+      "tokens_entree": 1316,
+      "tokens_sortie": 545
+    }
+  ]
+}

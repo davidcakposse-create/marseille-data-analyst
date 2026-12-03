@@ -1,0 +1,65 @@
+{
+  "question": "T2",
+  "reference": 5371.71052631579,
+  "systeme": "boucle",
+  "valeur": null,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 111.0,
+  "tokens_entree": 4519,
+  "tokens_sortie": 1683,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Maison') &\n        (df['annee'] == 2025) &\n        (df['arrondissement'] == 9) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df[mask].copy()\n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    \n    valeur_mediane = float(df_filtered['prix_m2'].median()) if not df_filtered.empty else 0.0\n    ids = df_filtered['id_mutation'].astype(str).tolist()\n    \n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 9,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Filtrage vectorisé sur les ventes de maisons en 2025 dans le 9e arrondissement avec des données valides, puis calcul de la médiane du prix au m².",
+      "resultat": {
+        "valeur": 5396.644295302013,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 9,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 153,
+        "nb_ids_distincts": 138
+      },
+      "problemes": [
+        "15 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "16 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 1.213469299953431,
+      "duree_execution_s": 1.5517303000669926,
+      "tokens_entree": 1168,
+      "tokens_sortie": 374
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    is_maison = df_vente['type_local'] == 'Maison'\n    is_appt = df_vente['type_local'] == 'Appartement'\n    is_comm = df_vente['type_local'] == 'Local industriel. commercial ou assimilé'\n    \n    counts = df_vente.groupby('id_mutation').agg(\n        nb_maison=('type_local', lambda x: (x == 'Maison').sum()),\n        nb_autres_biens=('type_local', lambda x: ((x == 'Appartement') | (x == 'Local industriel. commercial ou assimilé') | (x == 'Maison')).sum())\n    )\n    \n    valid_ids = counts[(counts['nb_maison'] == 1) & (counts['nb_autres_biens'] == 1)].index\n    \n    mask = (\n        df_vente['id_mutation'].isin(valid_ids) &\n        (df_vente['type_local'] == 'Maison') &\n        (df_vente['annee'] == 2025) &\n        (df_vente['arrondissement'] == 9) &\n        (df_vente['valeur_fonciere'].notna()) &\n        (df_vente['surface_reelle_bati'].notna()) &\n        (df_vente['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df_vente[mask]\n    \n    prix_m2 = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    valeur_mediane = float(prix_m2.median()) if not df_filtered.empty else 0.0\n    ids = df_filtered['id_mutation'].astype(str).tolist()\n    \n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 9,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "On filtre les ventes pour ne garder que celles contenant exactement une maison et aucun autre bien résidentiel ou commercial, puis on calcule le prix médian au m2 pour l'année 2025 et le 9e arrondissement.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 1.6357263999525458,
+      "duree_execution_s": 30.034092999994755,
+      "tokens_entree": 1586,
+      "tokens_sortie": 612
+    },
+    {
+      "tentative": 3,
+      "code": "import numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente']\n    \n    is_maison = df_vente['type_local'] == 'Maison'\n    is_appt = df_vente['type_local'] == 'Appartement'\n    is_comm = df_vente['type_local'] == 'Local industriel. commercial ou assimilé'\n    is_other_main = is_appt | is_comm | is_maison\n    \n    grouped = df_vente.groupby('id_mutation', sort=False)\n    counts_maison = grouped['type_local'].apply(lambda x: (x == 'Maison').sum()) if False else grouped.apply(lambda g: ((g['type_local'] == 'Maison').sum() == 1) and (g[is_other_main].shape[0] == 1))\n    \n    valid_mutations = df_vente.groupby('id_mutation').agg(\n        nb_maison=('type_local', lambda x: np.sum(x == 'Maison')),\n        nb_total_main=('type_local', lambda x: np.sum((x == 'Maison') | (x == 'Appartement') | (x == 'Local industriel. commercial ou assimilé')))\n    )\n    valid_ids = valid_mutations[(valid_mutations['nb_maison'] == 1) & (valid_mutations['nb_total_main'] == 1)].index\n    \n    mask = (\n        df_vente['id_mutation'].isin(valid_ids) &\n        (df_vente['type_local'] == 'Maison') &\n        (df_vente['annee'] == 2025) &\n        (df_vente['arrondissement'] == 9) &\n        df_vente['valeur_fonciere'].notna() &\n        (df_vente['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df_vente[mask]\n    prix_m2 = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    valeur_mediane = float(prix_m2.median()) if not prix_m2.empty else 0.0\n    ids = df_filtered['id_mutation'].astype(str).tolist()\n    \n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 9,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Utilisation d'agrégations optimisées par groupby pour identifier les ventes exclusives de maisons, puis calcul vectorisé du prix médian au m².",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 46.34722230001353,
+      "duree_execution_s": 30.042978700017557,
+      "tokens_entree": 1765,
+      "tokens_sortie": 697
+    }
+  ]
+}

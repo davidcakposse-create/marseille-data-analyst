@@ -1,0 +1,68 @@
+{
+  "question": "D2",
+  "reference": 1120,
+  "systeme": "boucle",
+  "valeur": null,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 72.5,
+  "tokens_entree": 5470,
+  "tokens_sortie": 2170,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Appartement') &\n        (df['arrondissement'] == 6) &\n        (df['annee'] == 2022) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    df_filtered = df[mask]\n    ids = df_filtered['id_mutation'].tolist()\n    nombre = len(ids)\n    return {\n        \"valeur\": nombre,\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": \"nature_mutation == 'Vente', valeur_fonciere notna, surface_reelle_bati > 0\"\n        }\n    }\n",
+      "explication": "Filtrage vectorisé du DataFrame selon la nature de la mutation, le type local appartement, le 6e arrondissement, l'année 2022, et les conditions sur le prix et la surface.",
+      "resultat": {
+        "valeur": 1477,
+        "unite": "nombre",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 6,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": "nature_mutation == 'Vente', valeur_fonciere notna, surface_reelle_bati > 0"
+        },
+        "nb_ids": 1477,
+        "nb_ids_distincts": 1232
+      },
+      "problemes": [
+        "245 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "112 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2022-151048           Vente         145000.0                              Appartement                 30.0                        2.0   2022               6\n2022-151048           Vente         145000.0 Local industriel. commercial ou assimilé                 80.0                        0.0   2022               6\n2022-151092           Vente         200000.0                              Appartement                 45.0                        2.0   2022               6\n2022-151092           Vente         200000.0 Local industriel. commercial ou assimilé                 43.0                        0.0   2022               6\n2022-151092           Vente         200000.0                               Dépendance                  NaN                        0.0   2022               6"
+      ],
+      "duree_modele_s": 4.246525199851021,
+      "duree_execution_s": 0.8844997000414878,
+      "tokens_entree": 1236,
+      "tokens_sortie": 342
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    # 1. Filtrer les ventes de base\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    # 2. Identifier les id_mutation avec au moins un appartement, mais pas de maison ni de local commercial\n    is_appart = df_vente['type_local'] == 'Appartement'\n    is_maison_ou_local = df_vente['type_local'].isin(['Maison', 'Local industriel. commercial ou assimilé'])\n    \n    # Grouper par mutation pour vérifier la composition\n    grouped = df_vente.groupby('id_mutation')\n    has_appart = grouped['type_local'].transform(lambda x: (x == 'Appartement').any())\n    has_forbidden = grouped['type_local'].transform(lambda x: x.isin(['Maison', 'Local industriel. commercial ou assimilé']).any())\n    \n    # 3. Pour les lignes d'appartement, vérifier prix et surface\n    valid_appart = is_appart & df_vente['valeur_fonciere'].notna() & (df_vente['surface_reelle_bati'] > 0)\n    has_valid_appart = grouped.apply(lambda g: ((g['type_local'] == 'Appartement') & g['valeur_fonciere'].notna() & (g['surface_reelle_bati'] > 0)).any())\n    \n    # 4. Filtrer les mutations éligibles\n    mutation_mask = (\n        (df_vente['annee'] == 2022) &\n        (df_vente['arrondissement'] == 6)\n    )\n    \n    # Uniquement des ventes pures d'appartement (exactement 1 appart, 0 maison, 0 local commercial)\n    mutation_counts = df_vente[mutation_mask].groupby('id_mutation').agg(\n        annee=('annee', 'first'),\n        arrondissement=('arrondissement', 'first'),\n        nb_appart=('type_local', lambda x: (x == 'Appartement').sum()),\n        nb_maison=('type_local', lambda x: (x == 'Maison').sum()),\n        nb_local=('type_local', lambda x: (x == 'Local industriel. commercial ou assimilé').sum()),\n        has_val_surf=('valeur_fonciere', lambda x: df.loc[x.index, 'valeur_fonciere'].notna().all())\n    )\n    \n    # Appliquer la définition exacte : exactement un appartement, pas de maison, pas de local commercial\n    # et pour l'appartement : surface > 0 et valeur fonciere non nulle\n    valid_mutations = df_vente[mutation_mask].copy()\n    valid_mutations['valid_appart_line'] = (\n        (valid_mutations['type_local'] == 'Appartement') &\n        (valid_mutations['valeur_fonciere'].notna()) &\n        (valid_mutations['surface_reelle_bati'] > 0)\n    )\n    \n    agg_mut = valid_mutations.groupby('id_mutation').agg(\n        nb_apparts=('type_local', lambda x: (x == 'Appartement').sum()),\n        nb_maisons=('type_local', lambda x: (x == 'Maison').sum()),\n        nb_locaux=('type_local', lambda x: (x == 'Local industriel. commercial ou assimilé').sum()),\n        has_valid_appart=('valid_appart_line', 'any')\n    )\n    \n    target_ids = agg_mut[\n        (agg_mut['nb_apparts'] == 1) &\n        (agg_mut['nb_maisons'] == 0) &\n        (agg_mut['nb_locaux'] == 0) &\n        (agg_mut['has_valid_appart'])\n    ].index.tolist()\n    \n    return {\n        \"valeur\": len(target_ids),\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": target_ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": \"vente d'exactement un appartement sans maison ni local commercial, avec prix et surface valides\"\n        }\n    }\n",
+      "explication": "On filtre les mutations de 2022 dans le 6e arrondissement en s'assurant via un groupby qu'elles contiennent exactement un appartement et aucun autre bien incompatible (maison ou local commercial), avec un prix et une surface valides.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 3.2336063000839204,
+      "duree_execution_s": 30.029626299859956,
+      "tokens_entree": 1890,
+      "tokens_sortie": 1152
+    },
+    {
+      "tentative": 3,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente']\n    \n    is_appart = df_vente['type_local'] == 'Appartement'\n    is_maison = df_vente['type_local'] == 'Maison'\n    is_local = df_vente['type_local'] == 'Local industriel. commercial ou assimilé'\n    \n    valid_appart = is_appart & df_vente['valeur_fonciere'].notna() & (df_vente['surface_reelle_bati'] > 0)\n    \n    grouped = df_vente.groupby('id_mutation')\n    \n    counts = pd.DataFrame({\n        'nb_appart': grouped['type_local'].apply(lambda x: (x == 'Appartement').sum(), include_groups=False),\n        'nb_maison': grouped['type_local'].apply(lambda x: (x == 'Maison').sum(), include_groups=False),\n        'nb_local': grouped['type_local'].apply(lambda x: (x == 'Local industriel. commercial ou assimilé').sum(), include_groups=False),\n        'has_valid_appart': grouped.apply(lambda g: ((g['type_local'] == 'Appartement') & g['valeur_fonciere'].notna() & (g['surface_reelle_bati'] > 0)).any(), include_groups=False),\n        'annee': grouped['annee'].first(),\n        'arrondissement': grouped['arrondissement'].first()\n    })\n    \n    mask = (\n        (counts['annee'] == 2022) &\n        (counts['arrondissement'] == 6) &\n        (counts['nb_appart'] == 1) &\n        (counts['nb_maison'] == 0) &\n        (counts['nb_local'] == 0) &\n        (counts['has_valid_appart'])\n    )\n    \n    target_ids = counts[mask].index.tolist()\n    \n    return {\n        \"valeur\": len(target_ids),\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": target_ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": \"vente d'exactement un appartement sans maison ni local commercial, avec prix et surface valides\"\n        }\n    }\n",
+      "explication": "Utilisation de groupby et d'agrégations rapides pour identifier les mutations d'un seul appartement valide en 2022 dans le 6e arrondissement.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 3.8783281000796705,
+      "duree_execution_s": 30.027100899955258,
+      "tokens_entree": 2344,
+      "tokens_sortie": 676
+    }
+  ]
+}

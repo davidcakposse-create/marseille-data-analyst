@@ -1,0 +1,80 @@
+{
+  "question": "T4",
+  "reference": 2535.7142857142853,
+  "systeme": "boucle",
+  "valeur": 2533.67,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 16.6,
+  "tokens_entree": 4994,
+  "tokens_sortie": 2258,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\n\ndef analyse(df):\n    df_vente = df[df[\"nature_mutation\"] == \"Vente\"].copy()\n    apparts = df_vente[df_vente[\"type_local\"] == \"Appartement\"].copy()\n\n    apparts = apparts[\n        (apparts[\"valeur_fonciere\"].notna())\n        & (apparts[\"surface_reelle_bati\"].notna())\n        & (apparts[\"surface_reelle_bati\"] > 0)\n        & (apparts[\"annee\"] == 2024)\n        & (apparts[\"arrondissement\"].isin([3, 8]))\n    ]\n\n    ventes_multi_lignes = apparts.groupby(\"id_mutation\").filter(\n        lambda g: (\n            (g[\"type_local\"].isin([\"Appartement\", \"Maison\"])).sum() == 1\n            and (~g[\"type_local\"].isin([\"Dépendance\", np.nan])).all()\n        )\n    )\n\n    valid_ids = (\n        apparts.groupby(\"id_mutation\")\n        .filter(lambda g: len(g) == 1)[\"id_mutation\"]\n        .unique()\n    not\n\n    df_clean = apparts[apparts[\"id_mutation\"].isin(valid_ids)].copy()\n    df_clean[\"prix_m2\"] = (\n        df_clean[\"valeur_fonciere\"] / df_clean[\"surface_reelle_bati\"]\n    )\n\n    median_8e = df_clean[df_clean[\"arrondissement\"] == 8][\"prix_m2\"].median()\n    median_3e = df_clean[df_clean[\"arrondissement\"] == 3][\"prix_m2\"].median()\n\n    ecart = float(median_8e - median_3e)\n\n    ids_utilises = df_clean[\n        df_clean[\"arrondissement\"].isin([3, 8])\n    ][\"id_mutation\"].tolist()\n\n    return {\n        \"valeur\": round(ecart, 2),\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": [3, 8],\n            \"type_bien\": \"Appartement\",\n        },\n    }\n",
+      "explication": "Calcul du prix médian au m² des appartements en 2024 pour les 3e et 8e arrondissements après filtrage des ventes uniques valides, puis calcul de la différence.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTraceback (most recent call last):\n  File \"C:\\Users\\david\\AppData\\Local\\Temp\\tmp4h5gcqdd\\lanceur.py\", line 7, in <module>\n    exec(open(sys.argv[2], encoding=\"utf-8\").read(), espace)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 24\n    valid_ids = (\n                ^\nSyntaxError: '(' was never closed\n"
+      ],
+      "duree_modele_s": 4.508966199820861,
+      "duree_execution_s": 1.6068366998806596,
+      "tokens_entree": 1187,
+      "tokens_sortie": 679
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    df_vente = df[df[\"nature_mutation\"] == \"Vente\"]\n    \n    # Filtrer sur les ventes valides de 2024 dans les arrondissements 3 et 8\n    mask_base = (\n        (df_vente[\"nature_mutation\"] == \"Vente\") &\n        (df_vente[\"annee\"] == 2024) &\n        (df_vente[\"arrondissement\"].isin([3, 8])) &\n        (df_vente[\"valeur_fonciere\"].notna()) &\n        (df_vente[\"surface_reelle_bati\"].notna()) &\n        (df_vente[\"surface_reelle_bati\"] > 0)\n    )\n    df_subset = df_vente[mask_base]\n    \n    # Calcul des conditions de composition des ventes par id_mutation\n    agg = df_subset.groupby(\"id_mutation\").agg(\n        nb_app_mais=(\"type_local\", lambda x: ((x == \"Appartement\") | (x == \"Maison\")).sum()),\n        nb_autres=(\"type_local\", lambda x: (~x.isin([\"Appartement\", \"Maison\", \"Dépendance\"])).sum()),\n        lignes=(\"type_local\", \"count\")\n    )\n    \n    # Vente d'un appartement : exactement 1 appartement et aucun local commercial/autre\n    valid_mutations = agg[(agg[\"nb_app_mais\"] == 1) & (agg[\"nb_autres\"] == 0)].index\n    \n    # On garde les lignes correspondant aux appartements dans ces ventes valides\n    df_clean = df_subset[\n        (df_subset[\"id_mutation\"].isin(valid_mutations)) &\n        (df_subset[\"type_local\"] == \"Appartement\")\n    ].copy()\n    \n    df_clean[\"prix_m2\"] = df_clean[\"valeur_fonciere\"] / df_clean[\"surface_reelle_bati\"]\n    \n    median_8e = df_clean[df_clean[\"arrondissement\"] == 8][\"prix_m2\"].median()\n    median_3e = df_clean[df_clean[\"arrondissement\"] == 3][\"prix_m2\"].median()\n    \n    ecart = float(median_8e - median_3e)\n    ids_utilises = df_clean[\"id_mutation\"].unique().tolist()\n    \n    return {\n        \"valeur\": round(ecart, 2),\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": [3, 8],\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Correction de l'erreur de syntaxe de la tentative précédente et application correcte de la règle d'unicité de l'appartement par vente via une agrégation vectorisée sur id_mutation.",
+      "resultat": {
+        "valeur": 2533.67,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": [
+            3,
+            8
+          ],
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1544,
+        "nb_ids_distincts": 1544
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 2.901458599837497,
+      "duree_execution_s": 3.0702366000041366,
+      "tokens_entree": 1885,
+      "tokens_sortie": 770
+    },
+    {
+      "tentative": 3,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    df_vente = df[df[\"nature_mutation\"] == \"Vente\"]\n    \n    mask_base = (\n        (df_vente[\"annee\"] == 2024) &\n        (df_vente[\"arrondissement\"].isin([3, 8])) &\n        (df_vente[\"valeur_fonciere\"].notna()) &\n        (df_vente[\"surface_reelle_bati\"].notna()) &\n        (df_vente[\"surface_reelle_bati\"] > 0)\n    )\n    df_subset = df_vente[mask_base]\n    \n    # Vectorized counts per mutation\n    is_app_maison = df_subset[\"type_local\"].isin([\"Appartement\", \"Maison\"])\n    is_commercial = df_subset[\"type_local\"].isin([\"Local industriel. commercial ou assimilé\"])\n    \n    agg_df = df_subset.assign(\n        is_app=df_subset[\"type_local\"] == \"Appartement\",\n        is_app_maison=is_app_maison,\n        is_commercial=is_commercial\n    ).groupby(\"id_mutation\").agg(\n        sum_app=(\"is_app\", \"sum\"),\n        sum_app_maison=(\"is_app_maison\", \"sum\"),\n        sum_commercial=(\"is_commercial\", \"sum\")\n    )\n    \n    # Exactly one apartment, no other apartment/house, and no commercial local\n    valid_mutations = agg_df[\n        (agg_df[\"sum_app\"] == 1) &\n        (agg_df[\"sum_app_maison\"] == 1) &\n        (agg_df[\"sum_commercial\"] == 0)\n    ].index\n    \n    df_clean = df_subset[\n        (df_subset[\"id_mutation\"].isin(valid_mutations)) &\n        (df_subset[\"type_local\"] == \"Appartement\")\n    ].copy()\n    \n    df_clean[\"prix_m2\"] = df_clean[\"valeur_fonciere\"] / df_clean[\"surface_reelle_bati\"]\n    \n    median_8e = df_clean[df_clean[\"arrondissement\"] == 8][\"prix_m2\"].median()\n    median_3e = df_clean[df_clean[\"arrondissement\"] == 3][\"prix_m2\"].median()\n    \n    ecart = float(median_8e - median_3e)\n    ids_utilises = df_clean[\"id_mutation\"].unique().tolist()\n    \n    return {\n        \"valeur\": round(ecart, 2),\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": [3, 8],\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Correction du filtre de composition des ventes d'appartements en s'assurant qu'aucun autre appartement ou local commercial n'est présent dans la même mutation.",
+      "resultat": {
+        "valeur": 2533.67,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": [
+            3,
+            8
+          ],
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1544,
+        "nb_ids_distincts": 1544
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 2.090463300002739,
+      "duree_execution_s": 1.6801628998946398,
+      "tokens_entree": 1922,
+      "tokens_sortie": 809
+    }
+  ]
+}

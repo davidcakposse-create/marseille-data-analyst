@@ -1,0 +1,19 @@
+{
+  "question": "T8",
+  "reference": 2968.6467093150704,
+  "systeme": "llm_seul",
+  "valeur": 3420,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 7.9,
+  "tokens_entree": 260,
+  "tokens_sortie": 96,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\"valeur\": 3420, \"explication\": \"Le prix moyen au m\\u00b2 des appartements de 2 pi\\u00e8ces dans le 4e arrondissement de Marseille en 2023 est estim\\u00e9 \\u00e0 environ 3 420 \\u20ac selon les bases de donn\\u00e9es DVF.\"}"
+    }
+  ]
+}

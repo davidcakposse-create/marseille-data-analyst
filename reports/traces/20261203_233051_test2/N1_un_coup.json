@@ -1,0 +1,39 @@
+{
+  "question": "N1",
+  "reference": 2426.09126984127,
+  "systeme": "un_coup",
+  "valeur": 2426.09126984127,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 3.2,
+  "tokens_entree": 1320,
+  "tokens_sortie": 599,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import pandas as pd\n    import numpy as np\n    \n    mask_vente = df['nature_mutation'].eq('Vente')\n    df_v = df[mask_vente]\n    \n    counts = df_v.assign(\n        is_appt=df_v['type_local'].eq('Appartement'),\n        is_maison=df_v['type_local'].eq('Maison'),\n        is_comm=df_v['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation')[['is_appt', 'is_maison', 'is_comm']].sum()\n    \n    ids_appart_uniquement = counts.index[(counts['is_appt'].eq(1)) & (counts['is_maison'].eq(0)) & (counts['is_comm'].eq(0))]\n    \n    df_appart = df_v[df_v['id_mutation'].isin(ids_appart_uniquement) & df_v['type_local'].eq('Appartement')]\n    \n    mask_cond = (\n        df_appart['valeur_fonciere'].notna() &\n        df_appart['surface_reelle_bati'].gt(0) &\n        df_appart['annee'].eq(2022) &\n        df_appart['arrondissement'].eq(13)\n    )\n    \n    df_final = df_appart[mask_cond]\n    \n    prix_m2 = df_final['valeur_fonciere'] / df_final['surface_reelle_bati']\n    mediane_val = float(prix_m2.median())\n    \n    ids_utilises = df_final['id_mutation'].unique().tolist()\n    \n    return {\n        \"valeur\": mediane_val,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 13,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }\n",
+      "explication": "Filtrage des ventes d'appartements uniques en 2022 dans le 13e arrondissement, calcul du prix au m² et extraction de la médiane.",
+      "resultat": {
+        "valeur": 2426.09126984127,
+        "unite": "eur_m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 13,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 940,
+        "nb_ids_distincts": 940
+      },
+      "problemes": [],
+      "duree_modele_s": 1.6703178999014199,
+      "duree_execution_s": 1.3469339001458138,
+      "tokens_entree": 1320,
+      "tokens_sortie": 599
+    }
+  ]
+}

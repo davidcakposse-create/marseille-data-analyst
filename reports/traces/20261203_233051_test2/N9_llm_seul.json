@@ -1,0 +1,19 @@
+{
+  "question": "N9",
+  "reference": 4032.281503121666,
+  "systeme": "llm_seul",
+  "valeur": 4550,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 5.0,
+  "tokens_entree": 256,
+  "tokens_sortie": 66,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 4550,\n  \"explication\": \"Le prix moyen au m² des appartements vendus dans le 6e arrondissement de Marseille en 2025 est estimé à environ 4550 euros d'après les données DVF.\"\n}"
+    }
+  ]
+}

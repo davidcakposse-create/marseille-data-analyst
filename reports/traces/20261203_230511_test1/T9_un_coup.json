@@ -1,0 +1,38 @@
+{
+  "question": "T9",
+  "reference": 69.01392757660167,
+  "systeme": "un_coup",
+  "valeur": 0.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 26.4,
+  "tokens_entree": 1174,
+  "tokens_sortie": 646,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import pandas as pd\n    import numpy as np\n\n    ventes = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    mask_valides = (\n        ventes['valeur_fonciere'].notna() &\n        ventes['surface_reelle_bati'].notna() &\n        (ventes['surface_reelle_bati'] > 0)\n    )\n    ventes = ventes[mask_valides]\n    \n    mutation_counts = ventes.groupby(['id_mutation', 'type_local']).size().unstack(fill_value=0)\n    \n    for col in ['Appartement', 'Maison', 'Dépendance', 'Local industriel. commercial ou assimilé']:\n        if col not in mutation_counts.columns:\n            mutation_counts[col] = 0\n            \n    is_pure_appt = (\n        (mutation_counts['Appartement'] == 1) &\n        (mutation_counts['Maison'] == 0) &\n        (mutation_counts['Local industriel. commercial ou assimilé'] == 0)\n    )\n    \n    pure_appt_ids = mutation_counts[is_pure_appt].index\n    \n    ventes_appt = ventes[ventes['id_mutation'].isin(pure_appt_ids)].copy()\n    \n    ventes_2024 = ventes_appt[ventes_appt['annee'] == 2024]\n    \n    has_dependance = ventes_2024.groupby('id_mutation')['type_local'].apply(lambda x: (x == 'Dépendance').any())\n    \n    ids_total = ventes_2024['id_mutation'].unique()\n    ids_dependance = has_dependance[has_dependance].index\n    \n    nb_total = len(ids_total)\n    nb_dependance = len(ids_dependance)\n    \n    part = (nb_dependance / nb_total * 100) if nb_total > 0 else 0.0\n    \n    return {\n        \"valeur\": round(float(part), 2),\n        \"unite\": \"pourcent\",\n        \"ids_ventes\": list(ids_dependance),\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage des ventes pures d'appartements en 2024, puis calcul de la proportion d'entre elles comportant au moins une dépendance.",
+      "resultat": {
+        "valeur": 0.0,
+        "unite": "pourcent",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": null,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 0,
+        "nb_ids_distincts": 0
+      },
+      "problemes": [
+        "'ids_ventes' doit être une liste non vide des id_mutation utilisés."
+      ],
+      "duree_modele_s": 24.01819620002061,
+      "duree_execution_s": 2.431091899983585,
+      "tokens_entree": 1174,
+      "tokens_sortie": 646
+    }
+  ]
+}

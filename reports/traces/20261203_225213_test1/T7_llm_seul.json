@@ -1,0 +1,19 @@
+{
+  "question": "T7",
+  "reference": 480000.0,
+  "systeme": "llm_seul",
+  "valeur": 3850,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 6.4,
+  "tokens_entree": 253,
+  "tokens_sortie": 53,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\"valeur\": 3850, \"explication\": \"Le prix median des maisons vendues dans le 12e arrondissement de Marseille en 2023 s'eleve a 3850 euros par metre carre.\"}"
+    }
+  ]
+}

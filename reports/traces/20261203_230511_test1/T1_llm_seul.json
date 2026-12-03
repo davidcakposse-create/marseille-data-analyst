@@ -1,0 +1,19 @@
+{
+  "question": "T1",
+  "reference": 3212.8339140534263,
+  "systeme": "llm_seul",
+  "valeur": 3524,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 4.9,
+  "tokens_entree": 256,
+  "tokens_sortie": 67,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 3524,\n  \"explication\": \"Le prix médian au m² des appartements vendus dans le 1er arrondissement de Marseille en 2023 s'établit à 3524 euros selon les données DVF filtrées.\"\n}"
+    }
+  ]
+}

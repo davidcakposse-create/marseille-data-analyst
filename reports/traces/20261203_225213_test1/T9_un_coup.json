@@ -1,0 +1,38 @@
+{
+  "question": "T9",
+  "reference": 69.01392757660167,
+  "systeme": "un_coup",
+  "valeur": 0.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 8.0,
+  "tokens_entree": 1174,
+  "tokens_sortie": 507,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente']\n    \n    mask_valides = (\n        df_vente['valeur_fonciere'].notna() & \n        df_vente['surface_reelle_bati'].notna() & \n        (df_vente['surface_reelle_bati'] > 0) & \n        (df_vente['annee'] == 2024) &\n        df_vente['type_local'].isin(['Appartement', 'Dépendance'])\n    )\n    \n    df_filtre = df_vente[mask_valides]\n    \n    mutation_types = df_filtre.groupby('id_mutation')['type_local'].agg(lambda x: set(x))\n    \n    appart_uniquement = mutation_types[mutation_types.apply(lambda s: s == {'Appartement'})].index\n    appart_et_dependance = mutation_types[mutation_types.apply(lambda s: 'Appartement' in s and 'Dépendance' in s)].index\n    \n    tous_appart = list(appart_uniquement) + list(appart_et_dependance)\n    \n    if len(tous_appart) == 0:\n        part = 0.0\n    else:\n        part = (len(appart_et_dependance) / len(tous_appart)) * 100\n        \n    return {\n        \"valeur\": round(float(part), 2),\n        \"unite\": \"pourcent\",\n        \"ids_ventes\": list(tous_appart),\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Filtrage des ventes d'appartements en 2024 avec surface et prix valides, puis calcul de la proportion de ces ventes qui incluent également une dépendance.",
+      "resultat": {
+        "valeur": 0.0,
+        "unite": "pourcent",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": null,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 9655,
+        "nb_ids_distincts": 9655
+      },
+      "problemes": [
+        "680 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 6.195028200047091,
+      "duree_execution_s": 1.3301931999158114,
+      "tokens_entree": 1174,
+      "tokens_sortie": 507
+    }
+  ]
+}

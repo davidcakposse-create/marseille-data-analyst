@@ -1,0 +1,39 @@
+{
+  "question": "N3",
+  "reference": 64500.0,
+  "systeme": "boucle",
+  "valeur": 64500.0,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 3.7,
+  "tokens_entree": 1320,
+  "tokens_sortie": 567,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & (df['surface_reelle_bati'] > 0)]\n    \n    counts = df_vente.assign(\n        is_appart=df_vente['type_local'].eq('Appartement'),\n        is_maison=df_vente['type_local'].eq('Maison'),\n        is_autre=df_vente['type_local'].isin(['Local industriel. commercial ou assimilé', 'vide'])\n    ).groupby('id_mutation').agg(\n        nb_appart=('is_appart', 'sum'),\n        nb_maison=('is_maison', 'sum'),\n        nb_autre=('is_autre', 'sum')\n    )\n    \n    valid_mutations = counts[(counts['nb_appart'] == 1) & (counts['nb_maison'] == 0) & (counts['nb_autre'] == 0)].index\n    \n    df_apparts = df_vente[\n        df_vente['id_mutation'].isin(valid_mutations) &\n        df_vente['type_local'].eq('Appartement') &\n        df_vente['annee'].eq(2021) &\n        df_vente['arrondissement'].eq(3) &\n        df_vente['nombre_pieces_principales'].eq(2)\n    ]\n    \n    mediane_prix = float(df_apparts['valeur_fonciere'].median())\n    ids_ventes = df_apparts['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": mediane_prix,\n        \"unite\": \"eur\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids_ventes,\n        \"filtres\": {\n            \"annee\": 2021,\n            \"arrondissement\": 3,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 2,\n            \"autre_condition\": None\n        }\n    }\n",
+      "explication": "Filtrage des ventes d'appartements uniques de 2 pièces dans le 3e arrondissement en 2021 pour calculer le prix médian.",
+      "resultat": {
+        "valeur": 64500.0,
+        "unite": "eur",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2021,
+          "arrondissement": 3,
+          "type_bien": "Appartement",
+          "pieces": 2,
+          "autre_condition": null
+        },
+        "nb_ids": 218,
+        "nb_ids_distincts": 218
+      },
+      "problemes": [],
+      "duree_modele_s": 2.235202500130981,
+      "duree_execution_s": 1.3158692999277264,
+      "tokens_entree": 1320,
+      "tokens_sortie": 567
+    }
+  ]
+}

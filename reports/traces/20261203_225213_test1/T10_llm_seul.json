@@ -1,0 +1,19 @@
+{
+  "question": "T10",
+  "reference": 311,
+  "systeme": "llm_seul",
+  "valeur": 0,
+  "correct": false,
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 0.8,
+  "tokens_entree": 251,
+  "tokens_sortie": 42,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\"valeur\": 0, \"explication\": \"Le dataset DVF 2025 ne contient pas encore de ventes enregistrées pour l'année 2025 à Marseille.\"}"
+    }
+  ]
+}

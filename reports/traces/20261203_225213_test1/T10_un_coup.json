@@ -1,0 +1,36 @@
+{
+  "question": "T10",
+  "reference": 311,
+  "systeme": "un_coup",
+  "valeur": 311,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 12.1,
+  "tokens_entree": 1164,
+  "tokens_sortie": 239,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2025) &\n        (df['valeur_fonciere'] > 1000000)\n    )\n    df_filtered = df[mask]\n    ids = df_filtered['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": None,\n            \"type_bien\": None\n        }\n    }",
+      "explication": "Le code filtre le DataFrame pour les mutations de nature 'Vente' sur l'année 2025 dont la valeur foncière dépasse 1 million d'euros, puis extrait le nombre et la liste des identifiants uniques.",
+      "resultat": {
+        "valeur": 311,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 311,
+        "nb_ids_distincts": 311
+      },
+      "problemes": [],
+      "duree_modele_s": 10.823336200090125,
+      "duree_execution_s": 1.0603614000137895,
+      "tokens_entree": 1164,
+      "tokens_sortie": 239
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "question": "D3",
+  "reference": 63.0,
+  "systeme": "boucle",
+  "valeur": 63.0,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 3,
+  "duree_s": 69.6,
+  "tokens_entree": 4344,
+  "tokens_sortie": 1484,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Appartement') &\n        (df['annee'] == 2024) &\n        (df['arrondissement'] == 5) &\n        (df['nombre_pieces_principales'] == 3.0) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    df_filtered = df[mask]\n    surface_mediane = float(df_filtered['surface_reelle_bati'].median())\n    ids = df_filtered['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": surface_mediane,\n        \"unite\": \"m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage des ventes d'appartements de 3 pièces dans le 5e arrondissement en 2024 avec une surface positive et un prix renseigné, puis calcul de la médiane de la surface bâtie.",
+      "resultat": {
+        "valeur": 64.0,
+        "unite": "m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 304,
+        "nb_ids_distincts": 288
+      },
+      "problemes": [
+        "16 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "17 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 1.6109845999162644,
+      "duree_execution_s": 1.4739204000215977,
+      "tokens_entree": 1143,
+      "tokens_sortie": 331
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    def is_target_appartment(group):\n        if group['valeur_fonciere'].isna().any() or group['valeur_fonciere'].iloc[0] <= 0:\n            return False\n        types = group['type_local'].dropna()\n        appartements = types[types == 'Appartement']\n        maisons = types[types == 'Maison']\n        commerces = types[types == 'Local industriel. commercial ou assimilé']\n        \n        if len(appartements) == 1 and len(maisons) == 0 and len(commerces) == 0:\n            apt_row = group[group['type_local'] == 'Appartement'].iloc[0]\n            if apt_row['surface_reelle_bati'] > 0 \\\n               and apt_row['nombre_pieces_principales'] == 3.0 \\\n               and apt_row['annee'] == 2024 \\\n               and apt_row['arrondissement'] == 5:\n                return True\n        return False\n\n    grouped = df_vente.groupby('id_mutation')\n    valid_ids = []\n    surfaces = []\n    \n    for id_mut, group in grouped:\n        if is_target_appartment(group):\n            valid_ids.append(id_mut)\n            apt_row = group[group['type_local'] == 'Appartement'].iloc[0]\n            surfaces.append(apt_row['surface_reelle_bati'])\n            \n    surface_mediane = float(np.median(surfaces)) if surfaces else 0.0\n    \n    return {\n        \"valeur\": surface_mediane,\n        \"unite\": \"m2\",\n        \"ids_ventes\": valid_ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Le code groupe les lignes par id_mutation pour s'assurer qu'une vente n'est comptée qu'une seule fois et applique strictement la définition de la vente d'un unique appartement dans le 5e arrondissement en 2024.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (60 s)."
+      ],
+      "duree_modele_s": 2.0947737998794764,
+      "duree_execution_s": 60.03126259986311,
+      "tokens_entree": 1514,
+      "tokens_sortie": 587
+    },
+    {
+      "tentative": 3,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    df_v = df[(df['nature_mutation'] == 'Vente') & (df['valeur_fonciere'].notna()) & (df['valeur_fonciere'] > 0)].copy()\n    \n    mask_apt = df_v['type_local'] == 'Appartement'\n    mask_target_apt = mask_apt & (df_v['surface_reelle_bati'] > 0) & (df_v['nombre_pieces_principales'] == 3.0) & (df_v['annee'] == 2024) & (df_v['arrondissement'] == 5)\n    \n    target_ids = df_v.loc[mask_target_apt, 'id_mutation'].unique()\n    \n    sub = df_v[df_v['id_mutation'].isin(target_ids)]\n    \n    counts = sub.groupby('id_mutation')['type_local'].agg(\n        nb_apt=lambda x: (x == 'Appartement').sum(),\n        nb_maison=lambda x: (x == 'Maison').sum(),\n        nb_com=lambda x: (x == 'Local industriel. commercial ou assimilé').sum()\n    )\n    \n    valid_ids = counts[(counts['nb_apt'] == 1) & (counts['nb_maison'] == 0) & (counts['nb_com'] == 0)].index.tolist()\n    \n    valid_apts = sub[(sub['id_mutation'].isin(valid_ids)) & (sub['type_local'] == 'Appartement')]\n    \n    surface_mediane = float(valid_apts['surface_reelle_bati'].median()) if not valid_apts.empty else 0.0\n    \n    return {\n        \"valeur\": surface_mediane,\n        \"unite\": \"m2\",\n        \"ids_ventes\": valid_ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Utilisation d'opérations vectorisées avec pandas pour filtrer rapidement les mutations et éviter les boucles lentes sur les groupes.",
+      "resultat": {
+        "valeur": 63.0,
+        "unite": "m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 271,
+        "nb_ids_distincts": 271
+      },
+      "problemes": [],
+      "duree_modele_s": 1.827749399933964,
+      "duree_execution_s": 1.8884740001522005,
+      "tokens_entree": 1687,
+      "tokens_sortie": 566
+    }
+  ]
+}

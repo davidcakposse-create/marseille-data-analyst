@@ -1,0 +1,38 @@
+{
+  "question": "T6",
+  "reference": 1232,
+  "systeme": "un_coup",
+  "valeur": 1392,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 3.7,
+  "tokens_entree": 1159,
+  "tokens_sortie": 251,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Maison') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0) &\n        (df['annee'] == 2023)\n    )\n    df_filtered = df[mask]\n    ids = df_filtered['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Filtrage vectorisé des ventes de maisons en 2023 avec un prix et une surface valides pour compter le nombre total d'unités vendues.",
+      "resultat": {
+        "valeur": 1392,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": null,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 1392,
+        "nb_ids_distincts": 1392
+      },
+      "problemes": [
+        "160 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere type_local  surface_reelle_bati  annee  arrondissement\n2023-127418           Vente        1185000.0     Maison                170.0   2023              12\n2023-127418           Vente        1185000.0 Dépendance                  NaN   2023              12\n2023-127418           Vente        1185000.0     Maison                170.0   2023              12\n2023-127418           Vente        1185000.0 Dépendance                  NaN   2023              12\n2023-127469           Vente         139250.0     Maison                 37.0   2023              16\n2023-127469           Vente         139250.0     Maison                 34.0   2023              16"
+      ],
+      "duree_modele_s": 2.3839017001446337,
+      "duree_execution_s": 1.1065466001164168,
+      "tokens_entree": 1159,
+      "tokens_sortie": 251
+    }
+  ]
+}

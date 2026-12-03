@@ -1,0 +1,38 @@
+{
+  "question": "T2",
+  "reference": 5371.71052631579,
+  "systeme": "un_coup",
+  "valeur": 5396.644295302013,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 9.3,
+  "tokens_entree": 1168,
+  "tokens_sortie": 407,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_type = df['type_local'] == 'Maison'\n    mask_annee = df['annee'] == 2025\n    mask_arr = df['arrondissement'] == 9\n    mask_val = df['valeur_fonciere'].notna() & (df['valeur_fonciere'] > 0)\n    mask_surf = df['surface_reelle_bati'].notna() & (df['surface_reelle_bati'] > 0)\n    \n    subset = df[mask_vente & mask_type & mask_annee & mask_arr & mask_val & mask_surf].copy()\n    subset['prix_m2'] = subset['valeur_fonciere'] / subset['surface_reelle_bati']\n    \n    med_val = float(subset['prix_m2'].median())\n    ids = subset['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": med_val,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 9,\n            \"type_bien\": \"Maison\"\n        }\n    }\n",
+      "explication": "Le prix médian au m² est calculé en filtrant les ventes de maisons dans le 9e arrondissement pour l'année 2025, en excluant les valeurs nulles ou négatives pour la surface et le prix.",
+      "resultat": {
+        "valeur": 5396.644295302013,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 9,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 138,
+        "nb_ids_distincts": 138
+      },
+      "problemes": [
+        "16 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  annee  arrondissement\n2025-121925           Vente         815000.0                                   Maison                187.0   2025               9\n2025-121925           Vente         815000.0                               Dépendance                  NaN   2025               9\n2025-121925           Vente         815000.0                               Dépendance                  NaN   2025               9\n2025-121925           Vente         815000.0                               Dépendance                  NaN   2025               9\n2025-121925           Vente         815000.0                               Dépendance                  NaN   2025               9\n2025-121925           Vente         815000.0                                   Maison                187.0   2025               9\n2025-121925           Vente         815000.0                               Dépendance                  NaN   2025               9\n2025-121925           Vente         815000.0                               Dépendance                  NaN   2025               9\n2025-121925           Vente         815000.0                                   Maison                187.0   2025               9\n2025-122583           Vente         709700.0                                   Maison                104.0   2025               9\n2025-122583           Vente         709700.0                               Dépendance                  NaN   2025               9\n2025-122583           Vente         709700.0 Local industriel. commercial ou assimilé                 35.0   2025               9"
+      ],
+      "duree_modele_s": 8.129584999987856,
+      "duree_execution_s": 0.9744661999866366,
+      "tokens_entree": 1168,
+      "tokens_sortie": 407
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "question": "T12",
+  "reference": 15694,
+  "systeme": "llm_seul",
+  "valeur": 0,
+  "correct": false,
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 5.4,
+  "tokens_entree": 245,
+  "tokens_sortie": 48,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 0,\n  \"explication\": \"Le marché immobilier pour l'année 2025 n'est pas encore disponible ou documenté dans les données DVF actuelles.\"\n}"
+    }
+  ]
+}

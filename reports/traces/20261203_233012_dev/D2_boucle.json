@@ -1,0 +1,39 @@
+{
+  "question": "D2",
+  "reference": 1120,
+  "systeme": "boucle",
+  "valeur": 1120,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 14.0,
+  "tokens_entree": 1315,
+  "tokens_sortie": 439,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    df_v = df[mask_vente & df['valeur_fonciere'].notna()]\n    \n    counts = df_v.pivot_table(\n        index='id_mutation',\n        columns='type_local',\n        values='surface_reelle_bati',\n        aggfunc=lambda x: (x > 0).sum(),\n        fill_value=0\n    )\n    \n    valid_ids = counts.index[\n        (counts['Appartement'] == 1) &\n        (counts['Maison'] == 0) &\n        (counts.get('Local industriel. commercial ou assimilé', 0) == 0)\n    ]\n    \n    df_valid = df_v[df_v['id_mutation'].isin(valid_ids) & (df_v['type_local'] == 'Appartement')]\n    \n    res_df = df_valid[(df_valid['annee'] == 2022) & (df_valid['arrondissement'] == 6)]\n    \n    return {\n        \"valeur\": int(res_df['id_mutation'].nunique()),\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": res_df['id_mutation'].tolist(),\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Filtrage des ventes exclusives d'appartements valides puis comptage pour le 6e arrondissement en 2022.",
+      "resultat": {
+        "valeur": 1120,
+        "unite": "nombre",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 6,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 1120,
+        "nb_ids_distincts": 1120
+      },
+      "problemes": [],
+      "duree_modele_s": 5.612770699895918,
+      "duree_execution_s": 8.169967399910092,
+      "tokens_entree": 1315,
+      "tokens_sortie": 439
+    }
+  ]
+}

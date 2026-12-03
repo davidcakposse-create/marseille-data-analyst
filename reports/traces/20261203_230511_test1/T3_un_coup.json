@@ -1,0 +1,39 @@
+{
+  "question": "T3",
+  "reference": 13.018224226521124,
+  "systeme": "un_coup",
+  "valeur": 13.02,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 3.3,
+  "tokens_entree": 1179,
+  "tokens_sortie": 634,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import pandas as pd\n    import numpy as np\n\n    ventes = df[df['nature_mutation'] == 'Vente']\n    \n    app_counts = ventes[ventes['type_local'] == 'Appartement'].groupby('id_mutation').size()\n    autre_counts = ventes[ventes['type_local'].isin(['Maison', 'Local industriel. commercial ou assimilé'])].groupby('id_mutation').size()\n    \n    valid_ids = app_counts[app_counts == 1].index\n    if len(autre_counts) > 0:\n        invalid_ids = autre_counts[autre_counts > 0].index\n        valid_ids = valid_ids.difference(invalid_ids)\n        \n    df_app = ventes[(ventes['id_mutation'].isin(valid_ids)) & (ventes['type_local'] == 'Appartement')].copy()\n    \n    df_app = df_app.dropna(subset=['valeur_fonciere', 'surface_reelle_bati'])\n    df_app = df_app[df_app['surface_reelle_bati'] > 0]\n    df_app = df_app[df_app['annee'].isin([2021, 2025])]\n    \n    df_app['prix_m2'] = df_app['valeur_fonciere'] / df_app['surface_reelle_bati']\n    \n    med_2021 = df_app[df_app['annee'] == 2021]['prix_m2'].median()\n    med_2025 = df_app[df_app['annee'] == 2025]['prix_m2'].median()\n    \n    evolution = ((med_2025 - med_2021) / med_2021) * 100\n    \n    ids_utilises = df_app['id_mutation'].unique().tolist()\n    \n    return {\n        \"valeur\": round(float(evolution), 2),\n        \"unite\": \"pourcent\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": [2021, 2025],\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Le calcul filtre les ventes pures d'appartements uniques par transaction avec surface et prix valides, puis compare le prix médian au m² entre 2021 et 2025.",
+      "resultat": {
+        "valeur": 13.02,
+        "unite": "pourcent",
+        "filtres": {
+          "annee": [
+            2021,
+            2025
+          ],
+          "arrondissement": null,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 23775,
+        "nb_ids_distincts": 23775
+      },
+      "problemes": [],
+      "duree_modele_s": 1.7819115000311285,
+      "duree_execution_s": 1.3512583000119776,
+      "tokens_entree": 1179,
+      "tokens_sortie": 634
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question": "T7",
+  "reference": 480000.0,
+  "systeme": "boucle",
+  "valeur": 530000.0,
+  "correct": "False",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 26.7,
+  "tokens_entree": 1166,
+  "tokens_sortie": 684,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\n\ndef analyse(df):\n    # 1. Filtrer les ventes de base\n    ventes_base = df[df['nature_mutation'] == 'Vente'].copy()\n\n    # 2. Identifier les lignes correspondant à des maisons valides\n    is_maison = (\n        (ventes_base['type_local'] == 'Maison')\n        & (ventes_base['valeur_fonciere'].notna())\n        & (ventes_base['surface_reelle_bati'] > 0)\n    )\n\n    # 3. Compter le nombre de maisons par mutation\n    maisons_par_mutation = (\n        ventes_base[is_maison]\n        .groupby('id_mutation')['surface_reelle_bati']\n        .count()\n    )\n    mutations_une_maison = maisons_par_mutation[\n        maisons_par_mutation == 1\n    ].index\n\n    # 4. Compter les autres locaux commerciaux / appartements pour exclure les ventes mixtes\n    is_interdit = ventes_base['type_local'].isin(\n        ['Appartement', 'Local industriel. commercial ou assimilé']\n    )\n    mutations_interdites = ventes_base[is_interdit]['id_mutation'].unique()\n\n    # 5. Filtrer pour retenir uniquement les mutations valides pour les maisons\n    valid_ids = (\n        ventes_base[\n            ventes_base['id_mutation'].isin(mutations_une_maison)\n            & (~ventes_base['id_mutation'].isin(mutations_interdites))\n            & (ventes_base['type_local'] == 'Maison')\n            & (ventes_base['annee'] == 2023)\n            & (ventes_base['arrondissement'] == 12)\n        ]['id_mutation']\n        .unique()\n    )\n\n    # Extraire les lignes correspondantes pour le calcul\n    df_filtered = ventes_base[ventes_base['id_mutation'].isin(valid_ids)]\n    valeur_mediane = float(df_filtered['valeur_fonciere'].median())\n\n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur\",\n        \"ids_ventes\": sorted(valid_ids.tolist()),\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 12,\n            \"type_bien\": \"Maison\",\n        },\n    }\n",
+      "explication": "Le prix médian des maisons vendues dans le 12e arrondissement en 2023 a été calculé en filtrant les ventes pures d'une seule maison sans autre local principal.",
+      "resultat": {
+        "valeur": 530000.0,
+        "unite": "eur",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 12,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 151,
+        "nb_ids_distincts": 151
+      },
+      "problemes": [],
+      "duree_modele_s": 24.92870180006139,
+      "duree_execution_s": 1.6322880000807345,
+      "tokens_entree": 1166,
+      "tokens_sortie": 684
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question": "T11",
+  "reference": 870,
+  "systeme": "boucle",
+  "valeur": 870,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 33.8,
+  "tokens_entree": 1171,
+  "tokens_sortie": 219,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (df['nature_mutation'] == 'Vente en l\\'état futur d\\'achèvement') & (df['annee'] == 2024)\n    subset = df[mask]\n    ids = subset['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": None,\n            \"type_bien\": None\n        }\n    }",
+      "explication": "On filtre le DataFrame pour ne garder que les lignes de l'année 2024 dont la nature de mutation est 'Vente en l\\'état futur d\\'achèvement' (VEFA), puis on extrait la liste unique des identifiants et leur nombre.",
+      "resultat": {
+        "valeur": 870,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 870,
+        "nb_ids_distincts": 870
+      },
+      "problemes": [],
+      "duree_modele_s": 32.82065499993041,
+      "duree_execution_s": 0.8854565999936312,
+      "tokens_entree": 1171,
+      "tokens_sortie": 219
+    }
+  ]
+}

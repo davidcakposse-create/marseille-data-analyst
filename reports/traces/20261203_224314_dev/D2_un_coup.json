@@ -1,0 +1,39 @@
+{
+  "question": "D2",
+  "reference": 1120,
+  "systeme": "un_coup",
+  "valeur": 1125,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 4.7,
+  "tokens_entree": 1113,
+  "tokens_sortie": 643,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    # 1. Filtrer pour les ventes\n    mask_vente = df['nature_mutation'] == 'Vente'\n    \n    # 2. Filtrer pour l'année 2022 et le 6e arrondissement\n    mask_cond = mask_vente & (df['annee'] == 2022) & (df['arrondissement'] == 6)\n    sub_df = df[mask_cond]\n    \n    # 3. Filtrer pour les appartements selon la définition stricte :\n    # \"exactement un bien de ce type et aucun autre appartement, maison ou local commercial\"\n    # Comme le DataFrame contient une ligne par bien/local vendu dans la mutation, \n    # on groupe par id_mutation pour analyser la composition de chaque vente.\n    \n    def is_valid_apartment_sale(group):\n        types = group['type_local'].tolist()\n        # Doit contenir exactement un Appartement\n        if types.count('Appartement') != 1:\n            return False\n        # Ne doit pas contenir d'autre Appartement, Maison ou Local commercial\n        forbidden = ['Maison', 'Local industriel. commercial ou assimilé']\n        if any(t in forbidden for t in types):\n            return False\n        # Vérifier que le prix est renseigné et surface > 0\n        valeur = group['valeur_fonciere'].iloc[0]\n        # On prend la surface de l'appartement unique\n        appt_rows = group[group['type_local'] == 'Appartement']\n        surface = appt_rows['surface_reelle_bati'].iloc[0]\n        \n        if pd.isna(valeur) or pd.isna(surface) or surface <= 0:\n            return False\n            \n        return True\n\n    valid_ids = []\n    for id_mut, group in sub_df.groupby('id_mutation'):\n        if is_valid_apartment_sale(group):\n            valid_ids.append(id_mut)\n            \n    nombre = len(valid_ids)\n    \n    return {\n        \"valeur\": nombre,\n        \"unite\": \"nombre\",\n        \"ids_ventes\": valid_ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "On filtre les ventes de 2022 dans le 6e arrondissement puis on isole celles qui correspondent strictement à la définition de la vente d'un appartement unique avec prix et surface valides.",
+      "resultat": {
+        "valeur": 1125,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 6,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1125,
+        "nb_ids_distincts": 1125
+      },
+      "problemes": [
+        "5 ventes ne sont pas dans arrondissement = [6].",
+        "5 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (un seul bien de ce type, aucun autre appartement, maison ou local, prix et surface renseignés)."
+      ],
+      "duree_modele_s": 1.9387113999109715,
+      "duree_execution_s": 2.6541142999194562,
+      "tokens_entree": 1113,
+      "tokens_sortie": 643
+    }
+  ]
+}

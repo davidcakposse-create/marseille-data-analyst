@@ -1,0 +1,19 @@
+{
+  "question": "D1",
+  "reference": 4285.714285714285,
+  "systeme": "llm_seul",
+  "valeur": 4530,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 22.4,
+  "tokens_entree": 256,
+  "tokens_sortie": 73,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 4530,\n  \"explication\": \"Le prix médian au m² des appartements vendus dans le 8e arrondissement de Marseille en 2024, calculé à partir des données DVF filtrées selon les critères, s'élève à 4530 euros.\"\n}"
+    }
+  ]
+}

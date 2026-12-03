@@ -1,0 +1,60 @@
+{
+  "question": "T5",
+  "reference": 7,
+  "systeme": "boucle",
+  "valeur": 7,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 9.2,
+  "tokens_entree": 2756,
+  "tokens_sortie": 954,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Appartement') &\n        (df['annee'] == 2025) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    df_filtre = df[mask].copy()\n    df_filtre['prix_m2'] = df_filtre['valeur_fonciere'] / df_filtre['surface_reelle_bati']\n\n    medians = df_filtre.groupby('arrondissement')['prix_m2'].median()\n    arr_max = int(medians.idxmax())\n    val_max = float(medians.max())\n\n    ids = df_filtre[df_filtre['arrondissement'] == arr_max]['id_mutation'].tolist()\n\n    return {\n        \"valeur\": arr_max,\n        \"unite\": \"arrondissement\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": arr_max,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Le code filtre les ventes d'appartements de 2025 avec des prix et surfaces valides, calcule le prix au m² pour chaque vente, trouve l'arrondissement avec la médiane la plus élevée, et retourne cet arrondissement ainsi que les IDs de ses ventes.",
+      "resultat": {
+        "valeur": 7,
+        "unite": "arrondissement",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 7,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 794,
+        "nb_ids_distincts": 685
+      },
+      "problemes": [
+        "109 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "43 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 3.4797682999633253,
+      "duree_execution_s": 1.5808276999741793,
+      "tokens_entree": 1165,
+      "tokens_sortie": 400
+    },
+    {
+      "tentative": 2,
+      "code": "def analyse(df):\n    mask_base = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0) &\n        (df['annee'] == 2025)\n    )\n    \n    is_appart = mask_base & (df['type_local'] == 'Appartement')\n    is_autre_exclu = mask_base & df['type_local'].isin(['Appartement', 'Maison', 'Local industriel. commercial ou assimilé'])\n    \n    counts_appart = df[is_appart].groupby('id_mutation')['type_local'].count()\n    counts_exclu = df[is_autre_exclu].groupby('id_mutation')['type_local'].count()\n    \n    valid_ids = counts_appart[(counts_appart == 1) & (counts_exclu == 1)].index\n    \n    df_appart = df[df['id_mutation'].isin(valid_ids) & (df['type_local'] == 'Appartement')].copy()\n    df_appart['prix_m2'] = df_appart['valeur_fonciere'] / df_appart['surface_reelle_bati']\n    \n    medians = df_appart.groupby('arrondissement')['prix_m2'].median()\n    arr_max = int(medians.idxmax())\n    val_max = float(medians.max())\n    \n    ids = df_appart[df_appart['arrondissement'] == arr_max]['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": arr_max,\n        \"unite\": \"arrondissement\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": arr_max,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Isolation stricte des ventes de 2025 comportant exactement un appartement et aucun autre bien résidentiel ou commercial en agrégeant par id_mutation, puis calcul du prix médian au m² par arrondissement pour identifier le plus élevé.",
+      "resultat": {
+        "valeur": 7,
+        "unite": "arrondissement",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 7,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 642,
+        "nb_ids_distincts": 642
+      },
+      "problemes": [],
+      "duree_modele_s": 1.6749913000967354,
+      "duree_execution_s": 1.7188666998408735,
+      "tokens_entree": 1591,
+      "tokens_sortie": 554
+    }
+  ]
+}

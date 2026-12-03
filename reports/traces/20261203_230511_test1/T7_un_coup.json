@@ -1,0 +1,39 @@
+{
+  "question": "T7",
+  "reference": 480000.0,
+  "systeme": "un_coup",
+  "valeur": 489950.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 4.0,
+  "tokens_entree": 1166,
+  "tokens_sortie": 323,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Maison') &\n        (df['annee'] == 2023) &\n        (df['arrondissement'] == 12) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df[mask]\n    prix_median = float(df_filtered['valeur_fonciere'].median())\n    ids = df_filtered['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": prix_median,\n        \"unite\": \"eur\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 12,\n            \"type_bien\": \"Maison\"\n        }\n    }\n",
+      "explication": "Le prix médian des maisons dans le 12e arrondissement en 2023 est calculé en filtrant le DataFrame selon les critères de nature, type de bien, année, arrondissement et validité des données.",
+      "resultat": {
+        "valeur": 489950.0,
+        "unite": "eur",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 12,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 207,
+        "nb_ids_distincts": 180
+      },
+      "problemes": [
+        "27 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "29 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere type_local  surface_reelle_bati  annee  arrondissement\n2023-127418           Vente        1185000.0     Maison                170.0   2023              12\n2023-127418           Vente        1185000.0 Dépendance                  NaN   2023              12\n2023-127418           Vente        1185000.0     Maison                170.0   2023              12\n2023-127418           Vente        1185000.0 Dépendance                  NaN   2023              12\n2023-128206           Vente         430000.0     Maison                 23.0   2023              12\n2023-128206           Vente         430000.0     Maison                 95.0   2023              12"
+      ],
+      "duree_modele_s": 2.9670838001184165,
+      "duree_execution_s": 0.8843100999947637,
+      "tokens_entree": 1166,
+      "tokens_sortie": 323
+    }
+  ]
+}

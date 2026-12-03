@@ -1,0 +1,39 @@
+{
+  "question": "N9",
+  "reference": 4032.281503121666,
+  "systeme": "un_coup",
+  "valeur": 4032.281503121666,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 19.2,
+  "tokens_entree": 1319,
+  "tokens_sortie": 566,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_type = df['type_local'].isin(['Appartement', 'Maison', 'Dépendance', 'Local industriel. commercial ou assimilé'])\n    \n    counts = df[mask_vente & mask_type].groupby('id_mutation')['type_local'].value_counts().unstack(fill_value=0)\n    for col in ['Appartement', 'Maison', 'Local industriel. commercial ou assimilé']:\n        if col not in counts.columns:\n            counts[col] = 0\n            \n    valid_ids = counts.index[\n        (counts['Appartement'] == 1) &\n        (counts['Maison'] == 0) &\n        (counts['Local industriel. commercial ou assimilé'] == 0)\n    ]\n    \n    df_appart = df[df['id_mutation'].isin(valid_ids) & (df['type_local'] == 'Appartement')].copy()\n    df_appart['prix_m2'] = df_appart['valeur_fonciere'] / df_appart['surface_reelle_bati']\n    \n    filtered = df_appart[\n        (df_appart['annee'] == 2025) &\n        (df_appart['arrondissement'] == 6) &\n        (df_appart['valeur_fonciere'].notna()) &\n        (df_appart['surface_reelle_bati'] > 0)\n    ]\n    \n    valeur_moyenne = float(filtered['prix_m2'].mean())\n    ids_utilises = filtered['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": valeur_moyenne,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"moyenne\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Calcul du prix moyen au m² pour les ventes d'appartements uniques dans le 6e arrondissement en 2025.",
+      "resultat": {
+        "valeur": 4032.281503121666,
+        "unite": "eur_m2",
+        "statistique": "moyenne",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 6,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 863,
+        "nb_ids_distincts": 863
+      },
+      "problemes": [],
+      "duree_modele_s": 17.543899199925363,
+      "duree_execution_s": 1.4393378999084234,
+      "tokens_entree": 1319,
+      "tokens_sortie": 566
+    }
+  ]
+}

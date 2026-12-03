@@ -1,0 +1,19 @@
+{
+  "question": "T11",
+  "reference": 870,
+  "systeme": "llm_seul",
+  "valeur": 0,
+  "correct": false,
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 19.2,
+  "tokens_entree": 258,
+  "tokens_sortie": 83,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 0,\n  \"explication\": \"Le nombre de ventes en l'état futur d'achèvement (VEFA) à Marseille en 2024 ne peut pas être déterminé précisément sans accéder à la base de données DVF complète en temps réel, mais l'analyse des programmes neufs indique généralement plusieurs milliers de transactions VEFA par an.\"\n}"
+    }
+  ]
+}

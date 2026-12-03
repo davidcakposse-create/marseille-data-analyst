@@ -1,0 +1,41 @@
+{
+  "question": "N6",
+  "reference": 38.14496314496314,
+  "systeme": "un_coup",
+  "valeur": 0.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 17.3,
+  "tokens_entree": 1317,
+  "tokens_sortie": 583,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    df_v = df[df['nature_mutation'].eq('Vente') & df['annee'].eq(2022) & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)].copy()\n    \n    counts = df_v.assign(\n        is_maison=df_v['type_local'].eq('Maison'),\n        is_app=df_v['type_local'].eq('Appartement'),\n        is_com=df_v['type_local'].str.contains('commercial', case=False, na=False),\n        is_dep=df_v['type_local'].eq('Dépendance')\n    ).groupby('id_mutation').agg(\n        nb_maison=('is_maison', 'sum'),\n        nb_app=('is_app', 'sum'),\n        nb_com=('is_com', 'sum'),\n        nb_dep=('is_dep', 'sum')\n    )\n    \n    maisons_ventes = counts[(counts['nb_maison'].eq(1)) & (counts['nb_app'].eq(0)) & (counts['nb_com'].eq(0))]\n    \n    total_maisons = len(maisons_ventes)\n    if total_maisons == 0:\n        part = 0.0\n        ids = []\n    else:\n        avec_dep = maisons_ventes[maisons_ventes['nb_dep'].gt(0)]\n        part = float((len(avec_dep) / total_maisons) * 100)\n        ids = avec_dep.index.tolist()\n        \n    return {\n        \"valeur\": round(part, 2),\n        \"unite\": \"pourcent\",\n        \"statistique\": \"autre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": \"au moins une dépendance\"\n        }\n    }",
+      "explication": "Calcul de la part des ventes de maisons en 2022 à Marseille qui contiennent au moins une dépendance en filtrant les mutations selon les critères stricts et en agrégeant par id_mutation.",
+      "resultat": {
+        "valeur": 0.0,
+        "unite": "pourcent",
+        "statistique": "autre",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": null,
+          "type_bien": "Maison",
+          "pieces": null,
+          "autre_condition": "au moins une dépendance"
+        },
+        "nb_ids": 0,
+        "nb_ids_distincts": 0
+      },
+      "problemes": [
+        "'ids_ventes' doit être une liste non vide des id_mutation utilisés."
+      ],
+      "duree_modele_s": 16.23557349992916,
+      "duree_execution_s": 1.0191697999835014,
+      "tokens_entree": 1317,
+      "tokens_sortie": 583
+    }
+  ]
+}

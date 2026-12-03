@@ -1,0 +1,19 @@
+{
+  "question": "T4",
+  "reference": 2535.7142857142853,
+  "systeme": "llm_seul",
+  "valeur": 2405,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 1.3,
+  "tokens_entree": 274,
+  "tokens_sortie": 82,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 2405,\n  \"explication\": \"En 2024 à Marseille, la différence entre le prix médian au m² des appartements du 8e arrondissement (4740 €/m²) et celui du 3e arrondissement (2335 €/m²) est de 2405 euros.\"\n}"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "question": "N6",
+  "reference": 38.14496314496314,
+  "systeme": "boucle",
+  "valeur": 0.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 31.0,
+  "tokens_entree": 5295,
+  "tokens_sortie": 1778,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    \n    types_counts = df_vente.pivot_table(index='id_mutation', columns='type_local', values='surface_reelle_bati', aggfunc='count', fill_value=0)\n    \n    for col in ['Appartement', 'Maison', 'Dépendance']:\n        if col not in types_counts.columns:\n            types_counts[col] = 0\n            \n    is_maison = (types_counts['Maison'].eq(1)) & (types_counts['Appartement'].eq(0)) & (types_counts['Local industriel. commercial ou assimilé'].eq(0) if 'Local industriel. commercial ou assimilé' in types_counts.columns else True)\n    \n    maisons_ids = types_counts[is_maison].index\n    \n    df_maisons = df_vente[df_vente['id_mutation'].isin(maisons_ids) & df_vente['annee'].eq(2022)]\n    \n    mutation_types = df_maisons.pivot_table(index='id_mutation', columns='type_local', values='surface_reelle_bati', aggfunc='count', fill_value=0)\n    \n    if 'Dépendance' not in mutation_types.columns:\n        mutation_types['Dépendance'] = 0\n        \n    valid_maisons = mutation_types[(mutation_types['Maison'].eq(1)) & (mutation_types.get('Appartement', 0).eq(0))].index\n    \n    if len(valid_maisons) == 0:\n        part = 0.0\n        ids_utilises = []\n    else:\n        subset = mutation_types.loc[valid_maisons]\n        has_dependance = subset['Dépendance'].gt(0)\n        part = float(has_dependance.mean() * 100)\n        ids_utilises = valid_maisons.tolist()\n        \n    return {\n        \"valeur\": round(part, 2),\n        \"unite\": \"pourcent\",\n        \"statistique\": \"part\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": \"contient au moins une dépendance\"\n        }\n    }\n",
+      "explication": "Calcul de la part des ventes de maisons en 2022 à Marseille comprenant au moins une dépendance en filtrant les mutations selon les critères stricts de définition.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTraceback (most recent call last):\n  File \"C:\\Users\\david\\AppData\\Local\\Temp\\tmpmsyr71ex\\lanceur.py\", line 8, in <module>\n    resultat = espace[\"analyse\"](df)\n  File \"<string>\", line 23, in analyse\nAttributeError: 'int' object has no attribute 'eq'\n"
+      ],
+      "duree_modele_s": 8.730116099817678,
+      "duree_execution_s": 1.0149284000508487,
+      "tokens_entree": 1317,
+      "tokens_sortie": 703
+    },
+    {
+      "tentative": 2,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0) & df['annee'].eq(2022)]\n    \n    types_counts = df_vente.pivot_table(index='id_mutation', columns='type_local', values='surface_reelle_bati', aggfunc='count', fill_value=0)\n    \n    for col in ['Appartement', 'Maison', 'Dépendance', 'Local industriel. commercial ou assimilé']:\n        if col not in types_counts.columns:\n            types_counts[col] = 0\n            \n    is_maison = (\n        types_counts['Maison'].eq(1) &\n        types_counts['Appartement'].eq(0) &\n        types_counts['Local industriel. commercial ou assimilé'].eq(0)\n    )\n    \n    maisons_ids = types_counts[is_maisons].index\n    \n    if len(maisons_ids) == 0:\n        part = 0.0\n        ids_utilises = []\n    else:\n        subset = types_counts.loc[maisons_ids]\n        has_dependance = subset['Dépendance'].gt(0)\n        part = float(has_dependance.mean() * 100)\n        ids_utilises = maisons_ids.tolist()\n        \n    return {\n        \"valeur\": round(part, 2),\n        \"unite\": \"pourcent\",\n        \"statistique\": \"part\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": \"contient au moins une dépendance\"\n        }\n    }",
+      "explication": "Correction de l'erreur d'attribut en garantissant la création correcte de la colonne 'Local industriel. commercial ou assimilé' avec un type compatible avant d'utiliser la méthode .eq().",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTraceback (most recent call last):\n  File \"C:\\Users\\david\\AppData\\Local\\Temp\\tmps_mr3s05\\lanceur.py\", line 8, in <module>\n    resultat = espace[\"analyse\"](df)\n  File \"<string>\", line 18, in analyse\nNameError: name 'is_maisons' is not defined. Did you mean: 'is_maison'?\n"
+      ],
+      "duree_modele_s": 1.6357511999085546,
+      "duree_execution_s": 0.884382699849084,
+      "tokens_entree": 2062,
+      "tokens_sortie": 542
+    },
+    {
+      "tentative": 3,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0) & df['annee'].eq(2022)]\n    \n    types_counts = df_vente.pivot_table(index='id_mutation', columns='type_local', values='surface_reelle_bati', aggfunc='count', fill_value=0)\n    \n    for col in ['Appartement', 'Maison', 'Dépendance', 'Local industriel. commercial ou assimilé']:\n        if col not in types_counts.columns:\n            types_counts[col] = 0\n            \n    is_maison = (\n        types_counts['Maison'].eq(1) &\n        types_counts['Appartement'].eq(0) &\n        types_counts['Local industriel. commercial ou assimilé'].eq(0)\n    )\n    \n    maisons_ids = types_counts[is_maison].index\n    \n    if len(maisons_ids) == 0:\n        part = 0.0\n        ids_utilises = []\n    else:\n        subset = types_counts.loc[maisons_ids]\n        has_dependance = subset['Dépendance'].gt(0)\n        part = float(has_dependance.mean() * 100)\n        ids_utilises = maisons_ids.tolist()\n        \n    return {\n        \"valeur\": round(part, 2),\n        \"unite\": \"pourcent\",\n        \"statistique\": \"part\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": \"contient au moins une dépendance\"\n        }\n    }",
+      "explication": "Correction de la variable is_maisons en is_maison pour calculer correctement la part des maisons de 2022 ayant au moins une dépendance.",
+      "resultat": {
+        "valeur": 0.0,
+        "unite": "pourcent",
+        "statistique": "part",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": null,
+          "type_bien": "Maison",
+          "pieces": null,
+          "autre_condition": "contient au moins une dépendance"
+        },
+        "nb_ids": 1640,
+        "nb_ids_distincts": 1640
+      },
+      "problemes": [
+        "'statistique' doit être l'une de ['mediane', 'moyenne', 'nombre', 'autre'], reçu : 'part'."
+      ],
+      "duree_modele_s": 17.836518000112846,
+      "duree_execution_s": 0.905140700051561,
+      "tokens_entree": 1916,
+      "tokens_sortie": 533
+    }
+  ]
+}

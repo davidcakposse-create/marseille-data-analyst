@@ -1,0 +1,28 @@
+{
+  "question": "T3",
+  "reference": 13.018224226521124,
+  "systeme": "un_coup",
+  "valeur": null,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 31.7,
+  "tokens_entree": 1179,
+  "tokens_sortie": 598,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import pandas as pd\n    import numpy as np\n\n    ventes = df[df['nature_mutation'] == 'Vente'].copy()\n    ventes = ventes.dropna(subset=['valeur_fonciere', 'surface_reelle_bati'])\n    ventes = ventes[ventes['surface_reelle_bati'] > 0]\n    ventes = ventes[ventes['type_local'] == 'Appartement']\n    \n    compte_biens = ventes.groupby('id_mutation')['type_local'].transform(lambda x: (x.isin(['Appartement', 'Maison', 'Local industriel. commercial ou assimilé'])).sum())\n    compte_app_maison = ventes.groupby('id_mutation')['type_local'].transform(lambda x: (x.isin(['Appartement', 'Maison'])).sum())\n    \n    mask_valide = (compte_biens == 1) & (compte_app_maison == 1)\n    ventes_appartement = ventes[mask_valide].copy()\n    \n    ventes_appartement['prix_m2'] = ventes_appartement['valeur_fonciere'] / ventes_appartement['surface_reelle_bati']\n    \n    med_2021 = ventes_appartement[ventes_appartement['annee'] == 2021]['prix_m2'].median()\n    med_2025 = ventes_appartement[ventes_appartement['annee'] == 2025]['prix_m2'].median()\n    \n    evolution = ((med_2025 - med_2021) / med_2021) * 100\n    \n    ids = ventes_appartement[ventes_appartement['annee'].isin([2021, 2025])]['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": round(float(evolution), 2),\n        \"unite\": \"pourcent\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": [2021, 2025],\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage des ventes d'appartements uniques, calcul du prix médian au m² en 2021 et 2025, puis calcul du pourcentage d'évolution.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 1.6428566998802125,
+      "duree_execution_s": 30.03646510001272,
+      "tokens_entree": 1179,
+      "tokens_sortie": 598
+    }
+  ]
+}

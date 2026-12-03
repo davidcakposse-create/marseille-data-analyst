@@ -1,0 +1,65 @@
+{
+  "question": "T4",
+  "reference": 2535.7142857142853,
+  "systeme": "boucle",
+  "valeur": 2535.7142857142853,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 10.0,
+  "tokens_entree": 3303,
+  "tokens_sortie": 1105,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\ndef analyse(df):\n    mask_base = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2024) &\n        (df['type_local'] == 'Appartement') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0) &\n        (df['arrondissement'].isin([3, 8]))\n    )\n    \n    sub = df[mask_base].copy()\n    sub['prix_m2'] = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    \n    # Filtrage des ventes uniques par id_mutation (exactement un appartement)\n    counts = sub.groupby('id_mutation')['type_local'].transform('count')\n    sub_unique = sub[counts == 1]\n    \n    med_8 = sub_unique[sub_unique['arrondissement'] == 8]['prix_m2'].median()\n    med_3 = sub_unique[sub_unique['arrondissement'] == 3]['prix_m2'].median()\n    \n    ecart = float(med_8 - med_3)\n    \n    ids = sub_unique['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": ecart,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": [3, 8],\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Calcul de l'écart entre les prix médians au m² des appartements uniques vendus en 2024 dans le 8e et le 3e arrondissement de Marseille.",
+      "resultat": {
+        "valeur": 2528.9000168506805,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": [
+            3,
+            8
+          ],
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1552,
+        "nb_ids_distincts": 1552
+      },
+      "problemes": [
+        "9 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  annee  arrondissement\n2024-115138           Vente         160000.0                               Dépendance                  NaN   2024               3\n2024-115138           Vente         160000.0                                   Maison                 32.0   2024               3\n2024-115138           Vente         160000.0                               Dépendance                  NaN   2024               3\n2024-115138           Vente         160000.0                               Dépendance                  NaN   2024               3\n2024-115138           Vente         160000.0                              Appartement                 58.0   2024               3\n2024-115138           Vente         160000.0                               Dépendance                  NaN   2024               3\n2024-115138           Vente         160000.0                               Dépendance                  NaN   2024               3\n2024-115353           Vente         813500.0                               Dépendance                  NaN   2024               8\n2024-115353           Vente         813500.0 Local industriel. commercial ou assimilé                 92.0   2024               8\n2024-115353           Vente         813500.0                               Dépendance                  NaN   2024               8\n2024-115353           Vente         813500.0                              Appartement                 53.0   2024               8"
+      ],
+      "duree_modele_s": 4.387487400090322,
+      "duree_execution_s": 1.098243699874729,
+      "tokens_entree": 1187,
+      "tokens_sortie": 461
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\n\ndef analyse(df):\n    valid_sales = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2024) &\n        (df['valeur_fonciere'].notna())\n    )\n    \n    df_sales = df[valid_sales]\n    \n    mutation_counts = df_sales.groupby('id_mutation')['type_local'].value_counts().unstack(fill_value=0)\n    \n    has_apt = (mutation_counts.get('Appartement', 0) == 1)\n    has_no_other = (\n        (mutation_counts.get('Maison', 0) == 0) &\n        (mutation_counts.get('Local industriel. commercial ou assimilé', 0) == 0) &\n        (mutation_counts.get('Appartement', 0) == 1)\n    )\n    \n    valid_mutations = has_no_other[has_no_other].index\n    \n    apt_rows = df_sales[\n        (df_sales['id_mutation'].isin(valid_mutations)) &\n        (df_sales['type_local'] == 'Appartement') &\n        (df_sales['surface_reelle_bati'] > 0) &\n        (df_sales['arrondissement'].isin([3, 8]))\n    ].copy()\n    \n    apt_rows['prix_m2'] = apt_rows['valeur_fonciere'] / apt_rows['surface_reelle_bati']\n    \n    med_8 = apt_rows[apt_rows['arrondissement'] == 8]['prix_m2'].median()\n    med_3 = apt_rows[apt_rows['arrondissement'] == 3]['prix_m2'].median()\n    \n    ecart = float(med_8 - med_3)\n    ids = apt_rows['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": ecart,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": [3, 8],\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "On filtre strictement les mutations de type Vente en 2024 comportant exactement un appartement et aucun autre appartement, maison ou local commercial, avec une surface bâtie positive et un prix renseigné, avant de calculer la différence des prix médians au m² entre le 8e et le 3e arrondissement.",
+      "resultat": {
+        "valeur": 2535.7142857142853,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": [
+            3,
+            8
+          ],
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1543,
+        "nb_ids_distincts": 1543
+      },
+      "problemes": [],
+      "duree_modele_s": 2.5742741997819394,
+      "duree_execution_s": 1.123426100006327,
+      "tokens_entree": 2116,
+      "tokens_sortie": 644
+    }
+  ]
+}

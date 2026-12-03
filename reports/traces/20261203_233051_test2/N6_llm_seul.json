@@ -1,0 +1,19 @@
+{
+  "question": "N6",
+  "reference": 38.14496314496314,
+  "systeme": "llm_seul",
+  "valeur": 42.5,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 4.8,
+  "tokens_entree": 254,
+  "tokens_sortie": 72,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 42.5,\n  \"explication\": \"La part des ventes de maisons en 2022 à Marseille comportant au moins une dépendance est estimée à environ 42.5 % sur la base des données DVF filtrées selon les critères de surface et de prix.\"\n}"
+    }
+  ]
+}

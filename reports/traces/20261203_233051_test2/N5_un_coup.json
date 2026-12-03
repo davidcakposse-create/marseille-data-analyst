@@ -1,0 +1,41 @@
+{
+  "question": "N5",
+  "reference": 8,
+  "systeme": "un_coup",
+  "valeur": 8,
+  "correct": true,
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 2.8,
+  "tokens_entree": 1315,
+  "tokens_sortie": 475,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    \n    counts = df_vente.assign(\n        est_appart=df_vente['type_local'].eq('Appartement'),\n        est_autre_local=df_vente['type_local'].isin(['Maison', 'Local industriel. commercial ou assimilé'])\n    ).groupby('id_mutation').agg(\n        nb_appart=('est_appart', 'sum'),\n        nb_autre=('est_autre_local', 'sum'),\n        arrondissement=('arrondissement', 'first'),\n        annee=('annee', 'first')\n    )\n    \n    mask = (counts['annee'] == 2023) & (counts['nb_appart'] == 1) & (counts['nb_autre'] == 0)\n    ventes_appart = counts[mask]\n    \n    resultats = ventes_appart.groupby('arrondissement').size()\n    arr_max = int(resultats.idxmax())\n    \n    ids = ventes_appart[ventes_appart['arrondissement'] == arr_max].index.tolist()\n    \n    return {\n        \"valeur\": arr_max,\n        \"unite\": \"arrondissement\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "On filtre les ventes d'appartements valides en 2023 selon les critères définis, puis on compte le nombre de ventes par arrondissement pour identifier celui qui en a le plus.",
+      "resultat": {
+        "valeur": 8,
+        "unite": "arrondissement",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": null,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 1122,
+        "nb_ids_distincts": 1122
+      },
+      "problemes": [
+        "9420 ventes respectent les filtres annoncés mais ne sont pas dans ids_ventes (ventes oubliées). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere  type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2023-127271           Vente         395000.0  Dépendance                  NaN                        0.0   2023              10\n2023-127271           Vente         395000.0 Appartement                120.0                        4.0   2023              10\n2023-127272           Vente         315630.0  Dépendance                  NaN                        0.0   2023               7\n2023-127272           Vente         315630.0 Appartement                 70.0                        3.0   2023               7"
+      ],
+      "duree_modele_s": 1.70356270018965,
+      "duree_execution_s": 0.9215750999283046,
+      "tokens_entree": 1315,
+      "tokens_sortie": 475
+    }
+  ]
+}

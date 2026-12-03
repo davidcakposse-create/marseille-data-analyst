@@ -1,0 +1,59 @@
+{
+  "question": "D1",
+  "reference": 4285.714285714285,
+  "systeme": "boucle",
+  "valeur": 4285.714285714285,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 112.2,
+  "tokens_entree": 2880,
+  "tokens_sortie": 1270,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\ndef analyse(df):\n    # 1. Filtrer les ventes standard\n    ventes_base = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    # 2. Identifier les ventes d'appartements valides\n    # On filtre d'abord pour ne garder que les lignes d'appartements avec prix et surface valides\n    appts_lignes = ventes_base[\n        (ventes_base['type_local'] == 'Appartement') &\n        (ventes_base['valeur_fonciere'].notna()) &\n        (ventes_base['surface_reelle_bati'] > 0) &\n        (ventes_base['annee'] == 2024) &\n        (ventes_base['arrondissement'] == 8)\n    ]\n    \n    # S'assurer qu'il n'y a qu'un seul appartement par mutation pour respecter la définition exacte\n    counts = ventes_base[ventes_base['type_local'] == 'Appartement'].groupby('id_mutation')['id_mutation'].transform('count')\n    valid_ids_mutations = ventes_base[(ventes_base['type_local'] == 'Appartement') & (counts == 1)]['id_mutation']\n    \n    df_filtered = appts_lignes[appts_lignes['id_mutation'].isin(valid_ids_mutations)].copy()\n    \n    # 3. Calculer le prix au m²\n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    \n    # 4. Médiane\n    mediane_prix_m2 = float(df_filtered['prix_m2'].median())\n    ids_utilises = df_filtered['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": mediane_prix_m2,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "La fonction filtre les ventes d'appartements uniques dans le 8e arrondissement pour l'année 2024 avec des valeurs et surfaces valides, calcule le prix au m² pour chaque vente, puis extrait la médiane.",
+      "resultat": {
+        "valeur": 4285.714285714285,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 8,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1071,
+        "nb_ids_distincts": 1071
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 1.8876068000681698,
+      "duree_execution_s": 2.427683399990201,
+      "tokens_entree": 1142,
+      "tokens_sortie": 606
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\n\ndef analyse(df):\n    # 1. Filtrer les ventes standard\n    v = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    # 2. Compter le nombre de chaque type de local par mutation\n    types_exclus = ['Appartement', 'Maison', 'Local industriel. commercial ou assimilé']\n    \n    # Masques pour chaque mutation\n    is_appt = v['type_local'] == 'Appartement'\n    is_exclu = v['type_local'].isin(types_exclus)\n    \n    # Nombre d'appartements par mutation\n    nb_appt = v.groupby('id_mutation')['type_local'].apply(lambda x: (x == 'Appartement').sum())\n    # Nombre total de biens exclus (Appartement, Maison, Local commercial) par mutation\n    nb_exclu = v.groupby('id_mutation')['type_local'].apply(lambda x: x.isin(types_exclus).sum())\n    \n    # Mutations avec exactement 1 appartement et aucun autre bien exclu\n    mutations_valides_ids = nb_appt[(nb_appt == 1) & (nb_exclu == 1)].index\n    \n    # 3. Filtrer pour les lignes correspondant aux appartements de ces mutations valides\n    # avec prix renseigné, surface > 0, annee 2024, arrondissement 8\n    sub = v[\n        v['id_mutation'].isin(mutations_valides_ids) &\n        (v['type_local'] == 'Appartement') &\n        (v['valeur_fonciere'].notna()) &\n        (v['surface_reelle_bati'] > 0) &\n        (v['annee'] == 2024) &\n        (v['arrondissement'] == 8)\n    ].copy()\n    \n    # 4. Calcul du prix au m²\n    sub['prix_m2'] = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    mediane = float(sub['prix_m2'].median())\n    ids_utilises = sub['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": mediane,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Correction du filtrage pour s'assurer rigoureusement qu'une vente d'appartement ne contient aucun autre appartement, maison ou local commercial associé.",
+      "resultat": {
+        "valeur": 4285.714285714285,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 8,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1070,
+        "nb_ids_distincts": 1070
+      },
+      "problemes": [],
+      "duree_modele_s": 52.58917899988592,
+      "duree_execution_s": 54.696353800129145,
+      "tokens_entree": 1738,
+      "tokens_sortie": 664
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "question": "N10",
+  "reference": 3506.1433664374836,
+  "systeme": "boucle",
+  "valeur": 3506.1433664374836,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 3.6,
+  "tokens_entree": 1339,
+  "tokens_sortie": 608,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    ventes = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)].copy()\n    type_counts = ventes.assign(is_app=ventes['type_local'].eq('Appartement'), is_mais=ventes['type_local'].eq('Maison'), is_com=ventes['type_local'].str.contains('commercial|industriel', case=False, na=False)).groupby('id_mutation')[['is_app', 'is_mais', 'is_com']].sum()\n    valid_ids = type_counts[(type_counts['is_app'].eq(1) & type_counts['is_mais'].eq(0) & type_counts['is_com'].eq(0))].index\n    df_valid = ventes[ventes['id_mutation'].isin(valid_ids) & ventes['type_local'].eq('Appartement')].copy()\n    df_valid['prix_m2'] = df_valid['valeur_fonciere'] / df_valid['surface_reelle_bati']\n    sub_2023 = df_valid[df_valid['annee'].eq(2023)]\n    med_7 = sub_2023[sub_2023['arrondissement'].eq(7)]['prix_m2'].median()\n    med_15 = sub_2023[sub_2023['arrondissement'].eq(15)]['prix_m2'].median()\n    ecart = med_7 - med_15\n    ids_7 = sub_2023[sub_2023['arrondissement'].eq(7)]['id_mutation'].tolist()\n    ids_15 = sub_2023[sub_2023['arrondissement'].eq(15)]['id_mutation'].tolist()\n    return {\"valeur\": float(ecart), \"unite\": \"eur_m2\", \"statistique\": \"autre\", \"ids_ventes\": ids_7 + ids_15, \"filtres\": {\"annee\": 2023, \"arrondissement\": [7, 15], \"type_bien\": \"Appartement\", \"pieces\": None, \"autre_condition\": None}}",
+      "explication": "Calcul de l'écart entre les prix médians au m² des appartements du 7e et du 15e arrondissement pour l'année 2023 après filtrage des ventes conformes.",
+      "resultat": {
+        "valeur": 3506.1433664374836,
+        "unite": "eur_m2",
+        "statistique": "autre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": [
+            7,
+            15
+          ],
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 1015,
+        "nb_ids_distincts": 1015
+      },
+      "problemes": [],
+      "duree_modele_s": 2.1248417999595404,
+      "duree_execution_s": 1.283149299910292,
+      "tokens_entree": 1339,
+      "tokens_sortie": 608
+    }
+  ]
+}

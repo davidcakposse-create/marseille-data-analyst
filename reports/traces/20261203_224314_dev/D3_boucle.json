@@ -1,0 +1,59 @@
+{
+  "question": "D3",
+  "reference": 63.0,
+  "systeme": "boucle",
+  "valeur": 63.0,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 37.5,
+  "tokens_entree": 2852,
+  "tokens_sortie": 1231,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    # 1. Filtrer les ventes standard\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    # 2. Identifier les ventes d'un unique appartement par id_mutation\n    # On filtre d'abord pour avoir uniquement les lignes de type 'Appartement'\n    appart_lignes = df_vente[df_vente['type_local'] == 'Appartement']\n    \n    # Compter le nombre d'appartements par mutation\n    counts_appart = appart_lignes.groupby('id_mutation').size()\n    mutations_un_appart = counts_appart[counts_appart == 1].index\n    \n    # Vérifier qu'il n'y a pas d'autre type_local 'Maison' ou 'Local...' dans ces mutations\n    autres_types = df_vente[df_vente['type_local'].isin(['Maison', 'Local industriel. commercial ou assimilé'])]\n    mutations_exclues = autres_types['id_mutation'].unique()\n    \n    valid_mutations = np.setdiff1d(mutations_un_appart, mutations_exclues)\n    \n    # 3. Filtrer le DataFrame sur ces mutations et appliquer les conditions de surface et prix\n    df_filtered = df_vente[\n        (df_vente['id_mutation'].isin(valid_mutations)) &\n        (df_vente['type_local'] == 'Appartement') &\n        (df_vente['valeur_fonciere'].notna()) &\n        (df_vente['surface_reelle_bati'] > 0) &\n        (df_vente['annee'] == 2024) &\n        (df_vente['arrondissement'] == 5) &\n        (df_vente['nombre_pieces_principales'] == 3)\n    ]\n    \n    # 4. Calculer la surface médiane\n    mediane_surface = float(df_filtered['surface_reelle_bati'].median())\n    ids = df_filtered['id_mutation'].astype(str).tolist()\n    \n    return {\n        \"valeur\": mediane_surface,\n        \"unite\": \"m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "La fonction isole les ventes exclusives d'un seul appartement, filtre sur l'année 2024, le 5e arrondissement et 3 pièces principales, puis calcule la surface médiane.",
+      "resultat": {
+        "valeur": 63.0,
+        "unite": "m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 271,
+        "nb_ids_distincts": 271
+      },
+      "problemes": [
+        "1 ventes ne sont pas dans arrondissement = [5]."
+      ],
+      "duree_modele_s": 1.9090741998516023,
+      "duree_execution_s": 16.79570010001771,
+      "tokens_entree": 1118,
+      "tokens_sortie": 655
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    appart_lignes = df_vente[df_vente['type_local'] == 'Appartement']\n    counts_appart = appart_lignes.groupby('id_mutation').size()\n    mutations_un_appart = counts_appart[counts_appart == 1].index\n    \n    autres_types = df_vente[df_vente['type_local'].isin(['Maison', 'Local industriel. commercial ou assimilé'])]\n    mutations_exclues = autres_types['id_mutation'].unique()\n    \n    valid_mutations = np.setdiff1d(mutations_un_appart, mutations_exclues)\n    \n    df_base = df_vente[df_vente['id_mutation'].isin(valid_mutations)]\n    arr_mutt = df_base.groupby('id_mutation')['arrondissement'].first()\n    valid_mutations_arr = arr_mutt[arr_mutt == 5].index\n    \n    df_filtered = df_vente[\n        (df_vente['id_mutation'].isin(valid_mutations_arr)) &\n        (df_vente['type_local'] == 'Appartement') &\n        (df_vente['valeur_fonciere'].notna()) &\n        (df_vente['surface_reelle_bati'] > 0) &\n        (df_vente['annee'] == 2024) &\n        (df_vente['nombre_pieces_principales'] == 3)\n    ]\n    \n    mediane_surface = float(df_filtered['surface_reelle_bati'].median())\n    ids = df_filtered['id_mutation'].astype(str).tolist()\n    \n    return {\n        \"valeur\": mediane_surface,\n        \"unite\": \"m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Correction du filtrage pour s'assurer que l'arrondissement 5 est vérifié au niveau de la mutation globale et non sur la ligne de l'appartement.",
+      "resultat": {
+        "valeur": 63.0,
+        "unite": "m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 271,
+        "nb_ids_distincts": 271
+      },
+      "problemes": [],
+      "duree_modele_s": 1.585189700126648,
+      "duree_execution_s": 16.865950800012797,
+      "tokens_entree": 1734,
+      "tokens_sortie": 576
+    }
+  ]
+}

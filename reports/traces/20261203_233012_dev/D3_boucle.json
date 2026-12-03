@@ -1,0 +1,39 @@
+{
+  "question": "D3",
+  "reference": 63.0,
+  "systeme": "boucle",
+  "valeur": 63.0,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 7.7,
+  "tokens_entree": 1320,
+  "tokens_sortie": 689,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\n\ndef analyse(df):\n    # 1. Filtrer les ventes de base\n    ventes_base = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna()]\n\n    # 2. Compter les types de biens par mutation\n    types_counts = (\n        df.assign(\n             est_appart=df['type_local'].eq('Appartement'),\n             est_maison=df['type_local'].eq('Maison'),\n             est_local=df['type_local'].eq(\n                'Local industriel. commercial ou assimilé'\n            ),\n        )\n        .groupby('id_mutation')[['est_appart', 'est_maison', 'est_local']]\n        .sum()\n    )\n\n    # 3. Identifier les mutations correspondant à un unique appartement\n    ids_appart_unique = types_counts.index[\n        (types_counts['est_appart'] == 1)\n        & (types_counts['est_maison'] == 0)\n        & (types_counts['est_local'] == 0)\n    ]\n\n    # 4. Filtrer le DataFrame principal pour ces mutations et les critères demandés\n    mask = (\n        df['id_mutation'].isin(ids_appart_unique)\n        & df['nature_mutation'].eq('Vente')\n        & df['type_local'].eq('Appartement')\n        & df['valeur_fonciere'].notna()\n        & (df['surface_reelle_bati'] > 0)\n        & df['annee'].eq(2024)\n        & df['arrondissement'].eq(5)\n        & df['nombre_pieces_principales'].eq(3)\n    )\n\n    df_filtered = df[mask]\n\n    # 5. Calculer la surface médiane\n    mediane_surface = float(df_filtered['surface_reelle_bati'].median())\n\n    # 6. Récupérer la liste des id_mutation utilisés\n    ids_ventes = df_filtered['id_mutation'].unique().tolist()\n\n    return {\n        \"valeur\": mediane_surface,\n        \"unite\": \"m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids_ventes,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 3,\n            \"autre_condition\": None,\n        },\n    }\n",
+      "explication": "La fonction isole les ventes exclusives d'un seul appartement, filtre sur l'année 2024, le 5e arrondissement et 3 pièces principales, puis calcule la surface médiane.",
+      "resultat": {
+        "valeur": 63.0,
+        "unite": "m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement",
+          "pieces": 3,
+          "autre_condition": null
+        },
+        "nb_ids": 271,
+        "nb_ids_distincts": 271
+      },
+      "problemes": [],
+      "duree_modele_s": 6.165511200204492,
+      "duree_execution_s": 1.338992599863559,
+      "tokens_entree": 1320,
+      "tokens_sortie": 689
+    }
+  ]
+}

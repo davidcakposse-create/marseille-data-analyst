@@ -1,0 +1,39 @@
+{
+  "question": "D3",
+  "reference": 63.0,
+  "systeme": "un_coup",
+  "valeur": 64.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 3.4,
+  "tokens_entree": 1143,
+  "tokens_sortie": 322,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Appartement') &\n        (df['annee'] == 2024) &\n        (df['arrondissement'] == 5) &\n        (df['nombre_pieces_principales'] == 3) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    df_filtered = df[mask]\n    surface_mediane = float(df_filtered['surface_reelle_bati'].median())\n    ids_ventes = df_filtered['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": surface_mediane,\n        \"unite\": \"m2\",\n        \"ids_ventes\": ids_ventes,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Calcul de la surface médiane des appartements de 3 pièces vendus en 2024 dans le 5e arrondissement en filtrant le DataFrame selon les critères stricts.",
+      "resultat": {
+        "valeur": 64.0,
+        "unite": "m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 304,
+        "nb_ids_distincts": 288
+      },
+      "problemes": [
+        "16 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "17 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 1.5345183000899851,
+      "duree_execution_s": 1.5527949999086559,
+      "tokens_entree": 1143,
+      "tokens_sortie": 322
+    }
+  ]
+}

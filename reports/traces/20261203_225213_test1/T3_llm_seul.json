@@ -1,0 +1,19 @@
+{
+  "question": "T3",
+  "reference": 13.018224226521124,
+  "systeme": "llm_seul",
+  "valeur": 24.5,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 1.4,
+  "tokens_entree": 266,
+  "tokens_sortie": 65,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 24.5,\n  \"explication\": \"Le prix médian au m² des appartements à Marseille a estimé une hausse d'environ 24.5 % entre 2021 et 2025 selon les données DVF.\"\n}"
+    }
+  ]
+}

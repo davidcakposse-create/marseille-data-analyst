@@ -1,0 +1,84 @@
+{
+  "question": "T7",
+  "reference": 480000.0,
+  "systeme": "boucle",
+  "valeur": 480000.0,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 43.5,
+  "tokens_entree": 5063,
+  "tokens_sortie": 2273,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\ndef analyse(df):\n    # 1. Filtrer les ventes de type 'Vente'\n    ventes_base = df[df['nature_mutation'] == 'Vente']\n    \n    # 2. Identifier les lignes correspondant à des maisons\n    is_maison = (ventes_base['type_local'] == 'Maison') & (ventes_base['valeur_fonciere'].notna()) & (ventes_base['surface_reelle_bati'] > 0)\n    \n    # 3. Compter le nombre de maisons par mutation pour s'assurer qu'il n' y a qu'une seule maison\n    # et aucun autre bien incompatible (ex: appartement ou local commercial)\n    # Selon la définition : \"vente qui comprend exactement un bien de ce type et aucun autre appartement, maison ou local commercial\"\n    \n    # On identifie les mutations avec des maisons\n    mutations_maison = ventes_base[is_maison]['id_mutation'].unique()\n    \n    # On filtre le df global pour ces mutations\n    sub = ventes_base[ventes_base['id_mutation'].isin(mutations_maison)]\n    \n    # Compter pour chaque mutation le nombre d'appartements, de maisons et de locaux commerciaux\n    counts = sub.pivot_table(\n        index='id_mutation',\n        columns='type_local',\n        values='surface_reelle_bati',\n        aggfunc='count',\n        fill_value=0\n    )\n    \n    # Les types interdits ou à contrôler :\n    # Doit avoir exactement 1 Maison\n    # Doit avoir 0 Appartement et 0 Local\n    valid_cols = ['Maison']\n    if 'Appartement' in counts.columns:\n        valid_cols.append('Appartement')\n    if 'Local industriel. commercial ou assimilé' in counts.columns:\n        valid_cols.append('Local industriel. commercial ou assimilé')\n        \n    # Condition exacte : Maison == 1 et les autres à 0\n    cond_valide = (counts['Maison'] == 1)\n    if 'Appartement' in counts.columns:\n        cond_valide &= (counts['Appartement'] == 0)\n    if 'Local industriel. commercial ou assimilé' in counts.columns:\n        cond_valide &= (counts['Local industriel. commercial ou assimilé'] == 0)\n        \n    ids_valides_1 = counts[cond_valide].index\n    \n    # 4. Filtrer pour l'année 2023 et l'arrondissement 12\n    # On récupère la ligne de la maison pour chaque id_mutation valide\n    maisons_df = ventes_base[\n        (ventes_base['id_mutation'].isin(ids_valides_1)) &\n        (ventes_base['type_local'] == 'Maison') &\n        (ventes_base['annee'] == 2023) &\n        (ventes_base['arrondissement'] == 12) &\n        (ventes_base['valeur_fonciere'].notna()) &\n        (ventes_base['surface_reelle_bati'] > 0)\n    ]\n    \n    ids_utilises = maisons_df['id_mutation'].tolist()\n    prix_median = float(maisons_df['valeur_fonciere'].median())\n    \n    return {\n        \"valeur\": prix_median,\n        \"unite\": \"eur\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 12,\n            \"type_bien\": \"Maison\"\n        }\n    }\n",
+      "explication": "Filtrage vectorisé des ventes de maisons uniques en 2023 dans le 12e arrondissement pour calculer la valeur foncière médiane.",
+      "resultat": {
+        "valeur": 480000.0,
+        "unite": "eur",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 12,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 152,
+        "nb_ids_distincts": 152
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 6.0230523000936955,
+      "duree_execution_s": 1.154125199886039,
+      "tokens_entree": 1166,
+      "tokens_sortie": 952
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\n\ndef analyse(df):\n    ventes = df[df['nature_mutation'] == 'Vente']\n    \n    # Compter les types de biens par mutation\n    comptes = ventes.pivot_table(\n        index='id_mutation',\n        columns='type_local',\n        values='surface_reelle_bati',\n        aggfunc='count',\n        fill_value=0\n    )\n    \n    # S'assurer que les colonnes existent\n    nb_maisons = comptes['Maison'] if 'Maison' in comptes.columns else 0\n    nb_appart = comptes['Appartement'] if 'Appartement' in comptes.columns else 0\n    nb_local = comptes['Local industriel. commercial ou assimilé'] if 'Local industriel. commercial ou assimilé' in comptes.columns else 0\n    \n    # Vente d'une maison : exactement 1 maison, 0 appartement, 0 local commercial\n    mask_valide_mutation = (nb_maisons == 1) & (nb_appart == 0) & (nb_local == 0)\n    ids_valides_mutation = comptes[mask_valide_mutation].index\n    \n    # Filtrer les lignes correspondantes à la maison dans ces mutations\n    mask_maison_ligne = (\n        ventes['id_mutation'].isin(ids_valides_mutation) &\n        (ventes['type_local'] == 'Maison') &\n        (ventes['valeur_fonciere'].notna()) &\n        (ventes['surface_reelle_bati'] > 0) &\n        (ventes['annee'] == 2023) &\n        (ventes['arrondissement'] == 12)\n    )\n    \n    df_result = ventes[mask_maison_ligne]\n    \n    ids_ventes = df_result['id_mutation'].tolist()\n    valeur_mediane = float(df_result['valeur_fonciere'].median())\n    \n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur\",\n        \"ids_ventes\": ids_ventes,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 12,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "On isole les mutations de type Vente comportant exactement une maison et aucun autre appartement ou local commercial, puis on calcule la valeur foncière médiane pour l'arrondissement 12 en 2023.",
+      "resultat": {
+        "valeur": 480000.0,
+        "unite": "eur",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 12,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 152,
+        "nb_ids_distincts": 152
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 4.131153899943456,
+      "duree_execution_s": 1.0916848999913782,
+      "tokens_entree": 2110,
+      "tokens_sortie": 630
+    },
+    {
+      "tentative": 3,
+      "code": "import numpy as np\n\ndef analyse(df):\n    ventes = df[df['nature_mutation'] == 'Vente']\n    \n    # Filtrer d'abord les lignes individuelles valides pour les maisons\n    # Prix renseigné, surface > 0, type Maison, année 2023, arrondissement 12\n    mask_ligne = (\n        (ventes['type_local'] == 'Maison') &\n        (ventes['valeur_fonciere'].notna()) &\n        (ventes['surface_reelle_bati'] > 0) &\n        (ventes['annee'] == 2023) &\n        (ventes['arrondissement'] == 12)\n    )\n    \n    candidates = ventes[mask_ligne]\n    ids_candidats = candidates['id_mutation'].unique()\n    \n    # Pour ces mutations candidates, vérifier qu'il n'y a pas d'autres maisons, appartements ou locaux commerciaux\n    df_candidats = ventes[ventes['id_mutation'].isin(ids_candidats)]\n    \n    comptes = df_candidats.pivot_table(\n        index='id_mutation',\n        columns='type_local',\n        values='surface_reelle_bati',\n        aggfunc='count',\n        fill_value=0\n    )\n    \n    nb_maisons = comptes['Maison'] if 'Maison' in comptes.columns else 0\n    nb_appart = comptes['Appartement'] if 'Appartement' in comptes.columns else 0\n    nb_local = comptes['Local industriel. commercial ou assimilé'] if 'Local industriel. commercial ou assimilé' in comptes.columns else 0\n    \n    mask_valide_mutation = (nb_maisons == 1) & (nb_appart == 0) & (nb_local == 0)\n    ids_valides_mutation = comptes[mask_valide_mutation].index\n    \n    df_result = candidates[candidates['id_mutation'].isin(ids_valides_mutation)]\n    \n    ids_ventes = df_result['id_mutation'].tolist()\n    valeur_mediane = float(df_result['valeur_fonciere'].median())\n    \n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur\",\n        \"ids_ventes\": ids_ventes,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 12,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Le filtre par mutation a été affiné en ne vérifiant que les mutations candidates respectant déjà les critères de ligne (prix, surface, type, année et arrondissement) afin d'isoler strictement les ventes d'une seule maison.",
+      "resultat": {
+        "valeur": 480000.0,
+        "unite": "eur",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 12,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 152,
+        "nb_ids_distincts": 152
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 29.35192220006138,
+      "duree_execution_s": 1.1254704999737442,
+      "tokens_entree": 1787,
+      "tokens_sortie": 691
+    }
+  ]
+}

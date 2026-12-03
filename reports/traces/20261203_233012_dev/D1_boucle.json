@@ -1,0 +1,52 @@
+{
+  "question": "D1",
+  "reference": 4285.714285714285,
+  "systeme": "boucle",
+  "valeur": 4285.714285714285,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 7.1,
+  "tokens_entree": 3126,
+  "tokens_sortie": 872,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    counts = df_vente.pivot_table(index='id_mutation', columns='type_local', values='surface_reelle_bati', aggfunc='count', fill_value=0)\n    valid_ids = counts.index[(counts['Appartement'].eq(1)) & (counts['Maison'].eq(0)) & (counts['Local industriel. commercial ou assimilé'].eq(0))]\n    sub = df_vente[df_vente['id_mutation'].isin(valid_ids) & df_vente['type_local'].eq('Appartement') & df_vente['annee'].eq(2024) & df_vente['arrondissement'].eq(8)]\n    prix_m2 = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    mediane = float(prix_m2.median())\n    ids = sub['id_mutation'].tolist()\n    return {\n        \"valeur\": median,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Filtrage des ventes exclusives d'un unique appartement dans le 8e arrondissement en 2024 avec surface et prix valides, puis calcul du prix médian au m².",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTraceback (most recent call last):\n  File \"C:\\Users\\david\\AppData\\Local\\Temp\\tmpa9to2idl\\lanceur.py\", line 8, in <module>\n    resultat = espace[\"analyse\"](df)\n  File \"<string>\", line 10, in analyse\nNameError: name 'median' is not defined. Did you mean: 'mediane'?\n"
+      ],
+      "duree_modele_s": 2.1768940000329167,
+      "duree_execution_s": 1.3407407999038696,
+      "tokens_entree": 1319,
+      "tokens_sortie": 427
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    counts = df_vente.pivot_table(index='id_mutation', columns='type_local', values='surface_reelle_bati', aggfunc='count', fill_value=0)\n    valid_ids = counts.index[(counts['Appartement'].eq(1)) & (counts['Maison'].eq(0)) & (counts['Local industriel. commercial ou assimilé'].eq(0))]\n    sub = df_vente[df_vente['id_mutation'].isin(valid_ids) & df_vente['type_local'].eq('Appartement') & df_vente['annee'].eq(2024) & df_vente['arrondissement'].eq(8)]\n    prix_m2 = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    valeur_mediane = float(prix_m2.median())\n    ids = sub['id_mutation'].tolist()\n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Correction du nom de la variable de la médiane pour éviter le NameError, en calculant le prix médian au m2 pour les appartements éligibles dans le 8e arrondissement en 2024.",
+      "resultat": {
+        "valeur": 4285.714285714285,
+        "unite": "eur_m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 8,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 1070,
+        "nb_ids_distincts": 1070
+      },
+      "problemes": [],
+      "duree_modele_s": 1.6938666999340057,
+      "duree_execution_s": 1.36216860008426,
+      "tokens_entree": 1807,
+      "tokens_sortie": 445
+    }
+  ]
+}

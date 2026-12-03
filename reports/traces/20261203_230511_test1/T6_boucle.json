@@ -1,0 +1,72 @@
+{
+  "question": "T6",
+  "reference": 1232,
+  "systeme": "boucle",
+  "valeur": 1232,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 3,
+  "duree_s": 95.2,
+  "tokens_entree": 4650,
+  "tokens_sortie": 1437,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Maison') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0) &\n        (df['annee'] == 2023)\n    )\n    df_filtered = df[mask]\n    ids = df_filtered['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Filtrage vectorisé des ventes de maisons en 2023 avec une surface et un prix valides, puis comptage des id_mutation uniques.",
+      "resultat": {
+        "valeur": 1392,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": null,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 1392,
+        "nb_ids_distincts": 1392
+      },
+      "problemes": [
+        "160 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere type_local  surface_reelle_bati  annee  arrondissement\n2023-127418           Vente        1185000.0     Maison                170.0   2023              12\n2023-127418           Vente        1185000.0 Dépendance                  NaN   2023              12\n2023-127418           Vente        1185000.0     Maison                170.0   2023              12\n2023-127418           Vente        1185000.0 Dépendance                  NaN   2023              12\n2023-127469           Vente         139250.0     Maison                 37.0   2023              16\n2023-127469           Vente         139250.0     Maison                 34.0   2023              16"
+      ],
+      "duree_modele_s": 4.815320399822667,
+      "duree_execution_s": 0.8922349999193102,
+      "tokens_entree": 1159,
+      "tokens_sortie": 249
+    },
+    {
+      "tentative": 2,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef analyse(df):\n    # 1. Filtrer les opérations 'Vente'\n    ventes = df[df['nature_mutation'] == 'Vente']\n    \n    # 2. Identifier les types de locaux par mutation\n    is_maison = ventes['type_local'] == 'Maison'\n    is_appartement = ventes['type_local'] == 'Appartement'\n    is_commercial = ventes['type_local'] == 'Local industriel. commercial ou assimilé'\n    \n    # Compter les occurrences par id_mutation\n    counts = ventes.groupby('id_mutation').agg(\n        nb_maison=('type_local', lambda x: (x == 'Maison').sum()),\n        nb_appart=('type_local', lambda x: (x == 'Appartement').sum()),\n        nb_commercial=('type_local', lambda x: (x == 'Local industriel. commercial ou assimilé').sum()),\n        valeur_fonciere=('valeur_fonciere', 'first'),\n        annee=('annee', 'first')\n    )\n    \n    # 3. Appliquer la définition stricte : exactement une maison, aucun appart, aucun local commercial\n    valid_mutations = counts[\n        (counts['nb_maison'] == 1) &\n        (counts['nb_appart'] == 0) &\n        (counts['nb_commercial'] == 0) &\n        (counts['valeur_fonciere'].notna()) &\n        (counts['annee'] == 2023)\n    ].index\n    \n    # 4. Récupérer les lignes exactes des maisons valides pour s'assurer de la surface > 0\n    valid_rows = ventes[\n        ventes['id_mutation'].isin(valid_mutations) &\n        (ventes['type_local'] == 'Maison') &\n        (ventes['surface_reelle_bati'] > 0)\n    ]\n    \n    ids = valid_rows['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "On filtre les ventes de 2023 en s'assurant via un groupby qu'il y a exactement une maison et zéro autre bien résidentiel ou commercial par mutation, avec une surface bâtie valide.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 24.402775999857113,
+      "duree_execution_s": 30.038258000044152,
+      "tokens_entree": 1712,
+      "tokens_sortie": 638
+    },
+    {
+      "tentative": 3,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef analyse(df):\n    ventes = df[df['nature_mutation'] == 'Vente']\n    \n    # Filtrer par année 2023 et valeur non nulle d'abord pour réduire la taille\n    v_2023 = ventes[(ventes['annee'] == 2023) & (ventes['valeur_fonciere'].notna())]\n    \n    # Compteurs par mutation en utilisant des opérations vectorisées (somme de booléens)\n    grouped = v_2023.groupby('id_mutation')\n    \n    counts = pd.DataFrame({\n        'nb_maison': grouped['type_local'].apply(lambda s: (s == 'Maison').sum()),\n        'nb_appart': grouped['type_local'].apply(lambda s: (s == 'Appartement').sum()),\n        'nb_commercial': grouped['type_local'].apply(lambda s: (s == 'Local industriel. commercial ou assimilé').sum())\n    })\n    \n    valid_mutations = counts[\n        (counts['nb_maison'] == 1) &\n        (counts['nb_appart'] == 0) &\n        (counts['nb_commercial'] == 0)\n    ].index\n    \n    valid_rows = v_2023[\n        v_2023['id_mutation'].isin(valid_mutations) &\n        (v_2023['type_local'] == 'Maison') &\n        (v_2023['surface_reelle_bati'] > 0)\n    ]\n    \n    ids = valid_rows['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Le code filtre d'abord sur l'année 2023 pour réduire le volume de données, puis applique les conditions sur les types de biens vendus de manière vectorisée.",
+      "resultat": {
+        "valeur": 1232,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": null,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 1232,
+        "nb_ids_distincts": 1232
+      },
+      "problemes": [],
+      "duree_modele_s": 23.61442800005898,
+      "duree_execution_s": 11.06370099983178,
+      "tokens_entree": 1779,
+      "tokens_sortie": 550
+    }
+  ]
+}

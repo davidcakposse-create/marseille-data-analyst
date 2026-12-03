@@ -1,0 +1,92 @@
+{
+  "question": "D3",
+  "reference": 63.0,
+  "systeme": "boucle",
+  "valeur": 63.0,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 3,
+  "duree_s": 25.2,
+  "tokens_entree": 5912,
+  "tokens_sortie": 1970,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    # Filtrer par nature de mutation, type de local, année, arrondissement et nombre de pièces\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Appartement') &\n        (df['annee'] == 2024) &\n        (df['arrondissement'] == 5) &\n        (df['nombre_pieces_principales'] == 3.0) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df[mask]\n    \n    # Calcul de la surface médiane\n    mediane_surface = float(df_filtered['surface_reelle_bati'].median())\n    \n    ids = df_filtered['id_mutation'].astype(str).tolist()\n    \n    resultat = {\n        \"valeur\": mediane_surface,\n        \"unite\": \"m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 3,\n            \"autre_condition\": \"valeur_fonciere non nulle et surface_reelle_bati > 0\"\n        }\n    }\n    return resultat",
+      "explication": "Filtrage vectorisé des ventes d'appartements de 3 pièces dans le 5e arrondissement pour l'année 2024, suivi du calcul de la médiane de la surface réelle bâtie.",
+      "resultat": {
+        "valeur": 64.0,
+        "unite": "m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement",
+          "pieces": 3,
+          "autre_condition": "valeur_fonciere non nulle et surface_reelle_bati > 0"
+        },
+        "nb_ids": 304,
+        "nb_ids_distincts": 288
+      },
+      "problemes": [
+        "16 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "17 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2024-116898           Vente         210000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-116898           Vente         210000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-116898           Vente         210000.0                              Appartement                 54.0                        3.0   2024               5\n2024-116898           Vente         210000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-116898           Vente         210000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-116898           Vente         210000.0                              Appartement                 42.0                        2.0   2024               5\n2024-118241           Vente         640000.0 Local industriel. commercial ou assimilé                 56.0                        0.0   2024               5\n2024-118241           Vente         640000.0                              Appartement                 56.0                        3.0   2024               5\n2024-118241           Vente         640000.0                              Appartement                 48.0                        2.0   2024               5\n2024-118241           Vente         640000.0                              Appartement                 49.0                        3.0   2024               5\n2024-118241           Vente         640000.0                              Appartement                 35.0                        2.0   2024               5\n2024-118241           Vente         640000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-118241           Vente         640000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-118241           Vente         640000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-118241           Vente         640000.0                               Dépendance                  NaN                        0.0   2024               5\n2024-118241           Vente         640000.0                               Dépendance                  NaN                        0.0   2024               5"
+      ],
+      "duree_modele_s": 1.2157499000895768,
+      "duree_execution_s": 0.8733981000259519,
+      "tokens_entree": 1241,
+      "tokens_sortie": 424
+    },
+    {
+      "tentative": 2,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    # Filtrer d'abord pour ne garder que les mutations de type 'Vente' avec une valeur foncière renseignée\n    df_ventes = df[(df['nature_mutation'] == 'Vente') & (df['valeur_fonciere'].notna())]\n    \n    # Identifier pour chaque mutation les types de biens présents\n    grouped = df_ventes.groupby('id_mutation')\n    \n    # Comptages par mutation\n    nb_app_tot = grouped['type_local'].apply(lambda x: (x == 'Appartement').sum()) \n    # Mais pour rester vectorisé sans apply, on peut faire des pivots ou des transformations:\n    \n    # Approche vectorisée pour identifier les ventes valides d'un appartement unique de 3 pièces\n    # 1. Masque de base sur les lignes\n    is_vente = (df['nature_mutation'] == 'Vente') & (df['valeur_fonciere'].notna())\n    \n    df_v = df[is_vente].copy()\n    \n    # Indicateurs par ligne\n    df_v['is_app'] = df_v['type_local'] == 'Appartement'\n    df_v['is_house'] = df_v['type_local'] == 'Maison'\n    df_v['is_commercial'] = df_v['type_local'] == 'Local industriel. commercial ou assimilé'\n    \n    # Agrégation par id_mutation\n    agg = df_v.groupby('id_mutation').agg(\n        nb_appartements=('is_app', 'sum'),\n        nb_maisons=('is_house', 'sum'),\n        nb_commerciaux=('is_commercial', 'sum'),\n        annee=('annee', 'first'),\n        arrondissement=('arrondissement', 'first')\n    )\n    \n    # Mutations avec exactement 1 appartement, 0 maison, 0 local commercial, en 2024, arr 5\n    valid_mutations = agg[\n        (agg['nb_appartements'] == 1) &\n        (agg['nb_maisons'] == 0) & \n        (agg['nb_commerciaux'] == 0) &\n        (agg['annee'] == 2024) &\n        (agg['arrondissement'] == 5)\n    ].index\n    \n    # Récupérer la ligne unique de cet appartement pour chaque mutation valide\n    target_rows = df_v[\n        df_v['id_mutation'].isin(valid_mutations) &\n        (df_v['type_local'] == 'Appartement') &\n        (df_v['nombre_pieces_principales'] == 3.0) &\n        (df_v['surface_reelle_bati'] > 0)\n    ]\n    \n    # Calcul de la surface médiane\n    mediane_surface = float(target_rows['surface_reelle_bati'].median())\n    ids = target_rows['id_mutation'].astype(str).tolist()\n    \n    resultat = {\n        \"valeur\": mediane_surface,\n        \"unite\": \"m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 3,\n            \"autre_condition\": \"Vente d'un unique appartement de 3 pièces sans autre bien principal\"\n        }\n    }\n    return resultat",
+      "explication": "Filtrage rigoureux des ventes comportant exactement un seul appartement, sans autre bien principal, dans le 5e arrondissement en 2024.",
+      "resultat": {
+        "valeur": 63.0,
+        "unite": "m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement",
+          "pieces": 3,
+          "autre_condition": "Vente d'un unique appartement de 3 pièces sans autre bien principal"
+        },
+        "nb_ids": 271,
+        "nb_ids_distincts": 271
+      },
+      "problemes": [
+        "1 ventes ne respectent pas arrondissement = [5]. Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere  type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2024-121423           Vente         350000.0  Dépendance                  NaN                        0.0   2024               5\n2024-121423           Vente         350000.0 Appartement                 70.0                        3.0   2024               6"
+      ],
+      "duree_modele_s": 2.6756436000578105,
+      "duree_execution_s": 13.435814500087872,
+      "tokens_entree": 2427,
+      "tokens_sortie": 920
+    },
+    {
+      "tentative": 3,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    is_vente = (df['nature_mutation'] == 'Vente') & (df['valeur_fonciere'].notna())\n    df_v = df[is_vente].copy()\n    \n    df_v['is_app'] = df_v['type_local'] == 'Appartement'\n    df_v['is_house'] = df_v['type_local'] == 'Maison'\n    df_v['is_commercial'] = df_v['type_local'] == 'Local industriel. commercial ou assimilé'\n    \n    agg = df_v.groupby('id_mutation').agg(\n        nb_appartements=('is_app', 'sum'),\n        nb_maisons=('is_house', 'sum'),\n        nb_commerciaux=('is_commercial', 'sum')\n    )\n    \n    valid_mutations = agg[\n        (agg['nb_appartements'] == 1) &\n        (agg['nb_maisons'] == 0) &\n        (agg['nb_commerciaux'] == 0)\n    ].index\n    \n    target_rows = df_v[\n        df_v['id_mutation'].isin(valid_mutations) &\n        (df_v['type_local'] == 'Appartement') &\n        (df_v['nombre_pieces_principales'] == 3.0) &\n        (df_v['surface_reelle_bati'] > 0) &\n        (df_v['annee'] == 2024) &\n        (df_v['arrondissement'] == 5)\n    ]\n    \n    mediane_surface = float(target_rows['surface_reelle_bati'].median())\n    ids = target_rows['id_mutation'].astype(str).tolist()\n    \n    resultat = {\n        \"valeur\": mediane_surface,\n        \"unite\": \"m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 5,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 3,\n            \"autre_condition\": \"Vente d'un unique appartement de 3 pièces sans autre bien principal\"\n        }\n    }\n    return resultat",
+      "explication": "Correction du filtrage de l'arrondissement pour l'appliquer directement sur la ligne de l'appartement concerné et non sur la première ligne de la mutation.",
+      "resultat": {
+        "valeur": 63.0,
+        "unite": "m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 5,
+          "type_bien": "Appartement",
+          "pieces": 3,
+          "autre_condition": "Vente d'un unique appartement de 3 pièces sans autre bien principal"
+        },
+        "nb_ids": 271,
+        "nb_ids_distincts": 271
+      },
+      "problemes": [],
+      "duree_modele_s": 5.0659533001016825,
+      "duree_execution_s": 1.3235488999634981,
+      "tokens_entree": 2244,
+      "tokens_sortie": 626
+    }
+  ]
+}

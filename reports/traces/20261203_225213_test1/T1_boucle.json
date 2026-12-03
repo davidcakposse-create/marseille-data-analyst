@@ -1,0 +1,84 @@
+{
+  "question": "T1",
+  "reference": 3212.8339140534263,
+  "systeme": "boucle",
+  "valeur": 3211.3821138211383,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 58.0,
+  "tokens_entree": 4526,
+  "tokens_sortie": 1526,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import pandas as pd\n    import numpy as np\n\n    ventes = df[df['nature_mutation'] == 'Vente'].copy()\n    ventes = ventes[(ventes['annee'] == 2023) & (ventes['arrondissement'] == 1)]\n    \n    appts = ventes[(ventes['type_local'] == 'Appartement') & (ventes['valeur_fonciere'].notna()) & (ventes['surface_reelle_bati'] > 0)]\n    \n    id_counts = ventes.groupby('id_mutation')['type_local'].agg(\n        has_appt=lambda x: (x == 'Appartement').sum() == 1,\n        has_other_main=lambda x: ((x == 'Maison') | (x == 'Local industriel. commercial ou assimilé')).sum() > 0\n    )\n    \n    valid_ids = id_counts[id_counts['has_appt'] & ~id_counts['has_other_main']].index\n    \n    filtered = appts[appts['id_mutation'].isin(valid_ids)].copy()\n    filtered['prix_m2'] = filtered['valeur_fonciere'] / filtered['surface_reelle_bati']\n    \n    median_price = float(filtered['prix_m2'].median())\n    ids_list = filtered['id_mutation'].dropna().unique().tolist()\n\n    return {\n        \"valeur\": median_price,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_list,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 1,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage des ventes de 2023 dans le 1er arrondissement pour les appartements uniques dont la surface et le prix sont valides, suivi du calcul de la médiane du prix au m².",
+      "resultat": {
+        "valeur": 3211.3821138211383,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 1,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 677,
+        "nb_ids_distincts": 677
+      },
+      "problemes": [
+        "3 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 25.47693550004624,
+      "duree_execution_s": 2.4011842999607325,
+      "tokens_entree": 1169,
+      "tokens_sortie": 491
+    },
+    {
+      "tentative": 2,
+      "code": "def analyse(df):\n    import pandas as pd\n    import numpy as np\n\n    ventes = df[df['nature_mutation'] == 'Vente'].copy()\n    ventes = ventes[(ventes['annee'] == 2023) & (ventes['arrondissement'] == 1)]\n    \n    valid_base = ventes[(ventes['valeur_fonciere'].notna()) & (ventes['surface_reelle_bati'].notna()) & (ventes['surface_reelle_bati'] > 0)]\n    \n    agg = valid_base.groupby('id_mutation').agg(\n        nb_appt=('type_local', lambda x: (x == 'Appartement').sum()),\n        nb_maison=('type_local', lambda x: (x == 'Maison').sum()),\n        nb_commercial=('type_local', lambda x: (x == 'Local industriel. commercial ou assimilé').sum())\n    )\n    \n    valid_ids = agg[(agg['nb_appt'] == 1) & (agg['nb_maison'] == 0) & (agg['nb_commercial'] == 0)].index\n    \n    filtered = valid_base[(valid_base['id_mutation'].isin(valid_ids)) & (valid_base['type_local'] == 'Appartement')].copy()\n    filtered['prix_m2'] = filtered['valeur_fonciere'] / filtered['surface_reelle_bati']\n    \n    median_price = float(filtered['prix_m2'].median())\n    ids_list = filtered['id_mutation'].dropna().unique().tolist()\n\n    return {\n        \"valeur\": median_price,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_list,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 1,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage rigoureux des mutations comportant exactement un appartement et aucun autre appartement, maison ou local commercial, avec prix et surface valides.",
+      "resultat": {
+        "valeur": 3211.3821138211383,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 1,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 677,
+        "nb_ids_distincts": 677
+      },
+      "problemes": [
+        "3 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 23.673488799948245,
+      "duree_execution_s": 2.346638100221753,
+      "tokens_entree": 1657,
+      "tokens_sortie": 521
+    },
+    {
+      "tentative": 3,
+      "code": "def analyse(df):\n    import pandas as pd\n    import numpy as np\n\n    ventes = df[df['nature_mutation'] == 'Vente'].copy()\n    ventes = ventes[(ventes['annee'] == 2023) & (ventes['arrondissement'] == 1)]\n    \n    valid_base = ventes[(ventes['valeur_fonciere'].notna()) & (ventes['surface_reelle_bati'].notna()) & (ventes['surface_reelle_bati'] > 0)]\n    \n    s_appt = (valid_base['type_local'] == 'Appartement').groupby(valid_base['id_mutation']).transform('sum')\n    s_maison = (valid_base['type_local'] == 'Maison').groupby(valid_base['id_mutation']).transform('sum')\n    s_comm = (valid_base['type_local'] == 'Local industriel. commercial ou assimilé').groupby(valid_base['id_mutation']).transform('sum')\n    \n    mask_mutation = (s_appt == 1) & (s_maison == 0) & (s_comm == 0)\n    \n    filtered = valid_base[mask_mutation & (valid_base['type_local'] == 'Appartement')].copy()\n    filtered['prix_m2'] = filtered['valeur_fonciere'] / filtered['surface_reelle_bati']\n    \n    median_price = float(filtered['prix_m2'].median())\n    ids_list = filtered['id_mutation'].dropna().unique().tolist()\n\n    return {\n        \"valeur\": median_price,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_list,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 1,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Utilisation d'opérations vectorisées avec transform pour filtrer exactement les mutations contenant un seul appartement sans autre bien principal ni local commercial.",
+      "resultat": {
+        "valeur": 3211.3821138211383,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 1,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 677,
+        "nb_ids_distincts": 677
+      },
+      "problemes": [
+        "3 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 1.5546399999875575,
+      "duree_execution_s": 1.5329519000370055,
+      "tokens_entree": 1700,
+      "tokens_sortie": 514
+    }
+  ]
+}

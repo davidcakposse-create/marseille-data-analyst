@@ -1,0 +1,14 @@
+{
+  "question": "T2",
+  "reference": 5371.71052631579,
+  "systeme": "boucle",
+  "valeur": null,
+  "correct": false,
+  "statut": "erreur",
+  "tentatives": null,
+  "duree_s": null,
+  "tokens_entree": null,
+  "tokens_sortie": null,
+  "erreur": "ConnectError: [Errno 11001] getaddrinfo failed",
+  "trace": null
+}

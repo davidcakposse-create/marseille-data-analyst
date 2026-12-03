@@ -1,0 +1,59 @@
+{
+  "question": "T12",
+  "reference": 15694,
+  "systeme": "boucle",
+  "valeur": 15694,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 29.0,
+  "tokens_entree": 2506,
+  "tokens_sortie": 407,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    mask = (df['nature_mutation'] == 'Vente') & (df['annee'] == 2025)\n    ids = df.loc[mask, 'id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": int(mask.sum()),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": None,\n            \"type_bien\": None\n        }\n    }",
+      "explication": "Le nombre de ventes à Marseille en 2025 est obtenu en filtrant le DataFrame sur nature_mutation égale à 'Vente' et annee égale à 2025, puis en comptant les lignes correspondantes.",
+      "resultat": {
+        "valeur": 31755,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 15694,
+        "nb_ids_distincts": 15694
+      },
+      "problemes": [
+        "La valeur (31755) ne correspond pas au nombre de ventes listées (15694)."
+      ],
+      "duree_modele_s": 2.4234700999222696,
+      "duree_execution_s": 1.006876400206238,
+      "tokens_entree": 1158,
+      "tokens_sortie": 207
+    },
+    {
+      "tentative": 2,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    mask = (df['nature_mutation'] == 'Vente') & (df['annee'] == 2025)\n    df_filtered = df[mask]\n    ids = df_filtered['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": None,\n            \"type_bien\": None\n        }\n    }",
+      "explication": "Le nombre de ventes est calculé à partir de la liste unique des identifiants (id_mutation) correspondant aux critères, garantissant la cohérence entre le compteur et la liste.",
+      "resultat": {
+        "valeur": 15694,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 15694,
+        "nb_ids_distincts": 15694
+      },
+      "problemes": [],
+      "duree_modele_s": 24.23488110001199,
+      "duree_execution_s": 0.8961528998333961,
+      "tokens_entree": 1348,
+      "tokens_sortie": 200
+    }
+  ]
+}

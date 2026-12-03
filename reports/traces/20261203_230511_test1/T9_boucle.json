@@ -1,0 +1,49 @@
+{
+  "question": "T9",
+  "reference": 69.01392757660167,
+  "systeme": "boucle",
+  "valeur": 0.0,
+  "correct": "False",
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 36.9,
+  "tokens_entree": 3048,
+  "tokens_sortie": 1249,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    df_vente = df_vente.dropna(subset=['valeur_fonciere', 'surface_reelle_bati'])\n    df_vente = df_vente[df_vente['surface_reelle_bati'] > 0]\n    \n    mask_apt = df_vente['type_local'] == 'Appartement'\n    mask_dep = df_vente['type_local'] == 'Dépendance'\n    \n    s_apt = df_vente[mask_apt].groupby('id_mutation')['type_local'].count()\n    valid_ids_apt = s_apt[s_apt == 1].index\n    \n    invalid_commercial = df_vente[(df_vente['type_local'].isin(['Local industriel. commercial ou assimilé', 'Maison'])) & (df_vente['id_mutation'].isin(valid_ids_apt))]['id_mutation'].unique()\n    final_apt_ids = pd.Index(valid_ids_apt).difference(invalid_commercial)\n    \n    df_apt = df_vente[df_vente['id_mutation'].isin(final_apt_ids)]\n    df_apt_2024 = df_apt[df_apt['annee'] == 2024]\n    \n    mutations_2024 = df_apt_2024['id_mutation'].unique()\n    \n    dep_in_mutations = df_vente[(df_vente['id_mutation'].isin(mutations_2024)) & (df_vente['type_local'] == 'Dépendance')]['id_mutation'].unique()\n    \n    nb_total = len(mutations_2024)\n    nb_avec_dep = len(dep_in_mutations)\n    \n    pourcentage = (nb_avec_dep / nb_total * 100) if nb_total > 0 else 0.0\n    \n    ids_utilises = df_apt_2024['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": round(pourcentage, 2),\n        \"unite\": \"pourcent\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Identification des ventes d'appartements valides en 2024 selon les règles strictes, puis calcul de la proportion de ces ventes comportant au moins une dépendance.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTraceback (most recent call last):\n  File \"C:\\Users\\david\\AppData\\Local\\Temp\\tmp0ntl253i\\lanceur.py\", line 8, in <module>\n    resultat = espace[\"analyse\"](df)\n  File \"<string>\", line 13, in analyse\nNameError: name 'pd' is not defined. Did you mean: 'id'?\n"
+      ],
+      "duree_modele_s": 30.784219400025904,
+      "duree_execution_s": 1.4426486999727786,
+      "tokens_entree": 1174,
+      "tokens_sortie": 643
+    },
+    {
+      "tentative": 2,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    df_vente = df_vente.dropna(subset=['valeur_fonciere', 'surface_reelle_bati'])\n    df_vente = df_vente[df_vente['surface_reelle_bati'] > 0]\n    \n    s_apt = df_vente[df_vente['type_local'] == 'Appartement'].groupby('id_mutation')['type_local'].count()\n    valid_ids_apt = s_apt[s_apt == 1].index\n    \n    invalid_other = df_vente[(df_vente['type_local'].isin(['Local industriel. commercial ou assimilé', 'Maison'])) & (df_vente['id_mutation'].isin(valid_ids_apt))]['id_mutation'].unique()\n    final_apt_ids = pd.Index(valid_ids_apt).difference(invalid_other)\n    \n    df_apt = df_vente[df_vente['id_mutation'].isin(final_apt_ids)]\n    df_apt_2024 = df_apt[df_apt['annee'] == 2024]\n    \n    mutations_2024 = df_apt_2024['id_mutation'].unique()\n    \n    dep_in_mutations = df_vente[(df_vente['id_mutation'].isin(mutations_2024)) & (df_vente['type_local'] == 'Dépendance')]['id_mutation'].unique()\n    \n    nb_total = len(mutations_2024)\n    nb_avec_dep = len(dep_in_mutations)\n    \n    pourcentage = (nb_avec_dep / nb_total * 100) if nb_total > 0 else 0.0\n    \n    ids_utilises = df_apt_2024['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": round(pourcentage, 2),\n        \"unite\": \"pourcent\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Ajout de l'import de pandas manquant pour permettre l'utilisation de pd.Index.",
+      "resultat": {
+        "valeur": 0.0,
+        "unite": "pourcent",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": null,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 8975,
+        "nb_ids_distincts": 8975
+      },
+      "problemes": [],
+      "duree_modele_s": 2.5972192001063377,
+      "duree_execution_s": 1.7463112999685109,
+      "tokens_entree": 1874,
+      "tokens_sortie": 606
+    }
+  ]
+}

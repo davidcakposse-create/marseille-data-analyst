@@ -1,0 +1,36 @@
+{
+  "question": "T10",
+  "reference": 311,
+  "systeme": "un_coup",
+  "valeur": 311,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 8.3,
+  "tokens_entree": 1164,
+  "tokens_sortie": 227,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2025) &\n        (df['valeur_fonciere'] > 1000000.0)\n    )\n    df_filtered = df[mask]\n    ids = df_filtered['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": None,\n            \"type_bien\": None\n        }\n    }",
+      "explication": "Filtrage vectorisé sur les ventes de 2025 dont la valeur foncière dépasse 1 million d'euros, puis comptage des identifiants uniques de mutations.",
+      "resultat": {
+        "valeur": 311,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 311,
+        "nb_ids_distincts": 311
+      },
+      "problemes": [],
+      "duree_modele_s": 6.927564300131053,
+      "duree_execution_s": 1.2319650000426918,
+      "tokens_entree": 1164,
+      "tokens_sortie": 227
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+question,systeme,reference,valeur,correct,statut,tentatives,duree_s,tokens_entree,tokens_sortie,erreur,verifie,verifie_mais_faux
+D1,boucle,4285.714285714285,4285.714285714285,True,vérifié,2,7.1,3126,872,,True,False
+D2,boucle,1120.0,1120.0,True,vérifié,1,14.0,1315,439,,True,False
+D3,boucle,63.0,63.0,True,vérifié,1,7.7,1320,689,,True,False

@@ -1,0 +1,14 @@
+{
+  "question": "T5",
+  "reference": 7,
+  "systeme": "un_coup",
+  "valeur": null,
+  "correct": false,
+  "statut": "erreur",
+  "tentatives": null,
+  "duree_s": null,
+  "tokens_entree": null,
+  "tokens_sortie": null,
+  "erreur": "ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+  "trace": null
+}

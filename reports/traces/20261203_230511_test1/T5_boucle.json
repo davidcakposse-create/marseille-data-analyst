@@ -1,0 +1,60 @@
+{
+  "question": "T5",
+  "reference": 7,
+  "systeme": "boucle",
+  "valeur": 7,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 20.4,
+  "tokens_entree": 3141,
+  "tokens_sortie": 955,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2025) &\n        (df['type_local'] == 'Appartement') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df[mask].copy()\n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    \n    medians = df_filtered.groupby('arrondissement')['prix_m2'].median()\n    target_arr = int(medians.idxmax())\n    \n    ids = df_filtered[df_filtered['arrondissement'] == target_arr]['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": target_arr,\n        \"unite\": \"arrondissement\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": target_arr,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage vectorisé des ventes d'appartements en 2025 avec prix et surface valides, calcul du prix au m², puis recherche de l'arrondissement maximisant le prix médian au m².",
+      "resultat": {
+        "valeur": 7,
+        "unite": "arrondissement",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 7,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 794,
+        "nb_ids_distincts": 685
+      },
+      "problemes": [
+        "109 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "43 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere  type_local  surface_reelle_bati  annee  arrondissement\n2025-122578           Vente        1000000.0  Dépendance                  NaN   2025               7\n2025-122578           Vente        1000000.0  Dépendance                  NaN   2025               7\n2025-122578           Vente        1000000.0 Appartement                 81.0   2025               7\n2025-122578           Vente        1000000.0 Appartement                 47.0   2025               7\n2025-122578           Vente        1000000.0 Appartement                 40.0   2025               7\n2025-123044           Vente        1010000.0  Dépendance                  NaN   2025               7\n2025-123044           Vente        1010000.0      Maison                100.0   2025               7\n2025-123044           Vente        1010000.0         NaN                  NaN   2025               7\n2025-123044           Vente        1010000.0 Appartement                 70.0   2025               7"
+      ],
+      "duree_modele_s": 1.747864899924025,
+      "duree_execution_s": 0.9933982999064028,
+      "tokens_entree": 1165,
+      "tokens_sortie": 387
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    base_mask = (df['nature_mutation'] == 'Vente') & (df['annee'] == 2025)\n    df_base = df[base_mask]\n    \n    counts = df_base.groupby('id_mutation')['type_local'].agg(\n        nb_appart=(lambda x: (x == 'Appartement').sum()),\n        nb_maison=(lambda x: (x == 'Maison').sum()),\n        nb_comm=(lambda x: (x.isin(['Local industriel. commercial ou assimilé'])).sum())\n    )\n    \n    valid_ids = counts[\n        (counts['nb_appart'] == 1) &\n        (counts['nb_maison'] == 0) &\n        (counts['nb_comm'] == 0)\n    ].index\n    \n    mask_appart = (\n        base_mask &\n        df['id_mutation'].isin(valid_ids) &\n        (df['type_local'] == 'Appartement') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df[mask_appart].copy()\n    df_filtered['prix_m2'] = df_filtered['valeur_fonciere'] / df_filtered['surface_reelle_bati']\n    \n    medians = df_filtered.groupby('arrondissement')['prix_m2'].median()\n    target_arr = int(medians.idxmax())\n    \n    ids = df_filtered[df_filtered['arrondissement'] == target_arr]['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": target_arr,\n        \"unite\": \"arrondissement\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": target_arr,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "On filtre les ventes d'une seule unité d'appartement sans autre bien principal en 2025 pour calculer correctement le prix médian au m² par arrondissement.",
+      "resultat": {
+        "valeur": 7,
+        "unite": "arrondissement",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 7,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 642,
+        "nb_ids_distincts": 642
+      },
+      "problemes": [],
+      "duree_modele_s": 4.266299600014463,
+      "duree_execution_s": 12.567437699995935,
+      "tokens_entree": 1976,
+      "tokens_sortie": 568
+    }
+  ]
+}

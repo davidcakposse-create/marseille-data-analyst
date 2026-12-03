@@ -1,0 +1,38 @@
+{
+  "question": "T8",
+  "reference": 2968.6467093150704,
+  "systeme": "un_coup",
+  "valeur": 4046.137880080158,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 45.4,
+  "tokens_entree": 1173,
+  "tokens_sortie": 434,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_type = df['type_local'] == 'Appartement'\n    mask_annee = df['annee'] == 2023\n    mask_arr = df['arrondissement'] == 4\n    mask_pieces = df['nombre_pieces_principales'] == 2.0\n    mask_val = df['valeur_fonciere'].notna() & (df['valeur_fonciere'] > 0)\n    mask_surf = df['surface_reelle_bati'].notna() & (df['surface_reelle_bati'] > 0)\n    \n    sub = df[mask_vente & mask_type & mask_annee & mask_arr & mask_pieces & mask_val & mask_surf].copy()\n    \n    sub['prix_m2'] = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    prix_moyen = float(sub['prix_m2'].mean())\n    ids = sub['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": prix_moyen,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 4,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Filtrage vectorisé sur les ventes d'appartements de 2 pièces dans le 4e arrondissement en 2023 avec des surfaces et prix valides, puis calcul de la moyenne du prix au m².",
+      "resultat": {
+        "valeur": 4046.137880080158,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 4,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 289,
+        "nb_ids_distincts": 289
+      },
+      "problemes": [
+        "41 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere  type_local  surface_reelle_bati  annee  arrondissement\n2023-127492           Vente         205000.0 Appartement                 38.0   2023               4\n2023-127492           Vente         205000.0 Appartement                 30.0   2023               4\n2023-128130           Vente         384000.0  Dépendance                  NaN   2023               4\n2023-128130           Vente         384000.0 Appartement                 48.0   2023               4\n2023-128130           Vente         384000.0 Appartement                 50.0   2023               4"
+      ],
+      "duree_modele_s": 44.13251040014438,
+      "duree_execution_s": 0.9164287000894547,
+      "tokens_entree": 1173,
+      "tokens_sortie": 434
+    }
+  ]
+}

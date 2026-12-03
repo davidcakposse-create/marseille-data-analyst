@@ -1,0 +1,19 @@
+{
+  "question": "N2",
+  "reference": 110,
+  "systeme": "llm_seul",
+  "valeur": 0,
+  "correct": false,
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 3.4,
+  "tokens_entree": 256,
+  "tokens_sortie": 56,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 0,\n  \"explication\": \"Aucune donnée de vente pour l'année 2025 n'est disponible ou complète à ce jour dans la base DVF pour le 7e arrondissement de Marseille.\"\n}"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "question": "T4",
+  "reference": 2535.7142857142853,
+  "systeme": "un_coup",
+  "valeur": 2528.9,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 4.5,
+  "tokens_entree": 1187,
+  "tokens_sortie": 582,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_type = df['type_local'] == 'Appartement'\n    mask_valeur = df['valeur_fonciere'].notna() & (df['valeur_fonciere'] > 0)\n    mask_surface = df['surface_reelle_bati'].notna() & (df['surface_reelle_bati'] > 0)\n    mask_annee = df['annee'] == 2024\n    mask_arr = df['arrondissement'].isin([3, 8])\n    \n    base_mask = mask_vente & mask_type & mask_valeur & mask_surface & mask_annee & mask_arr\n    \n    counts = df[base_mask].groupby(['id_mutation', 'arrondissement'])['type_local'].count().reset_index()\n    valid_ids = counts[counts['type_local'] == 1]['id_mutation']\n    \n    sub_df = df[df['id_mutation'].isin(valid_ids) & mask_vente & mask_type & mask_valeur & mask_surface & mask_annee].copy()\n    sub_df['prix_m2'] = sub_df['valeur_fonciere'] / sub_df['surface_reelle_bati']\n    \n    med_8 = sub_df[sub_df['arrondissement'] == 8]['prix_m2'].median()\n    med_3 = sub_df[sub_df['arrondissement'] == 3]['prix_m2'].median()\n    \n    ecart = float(med_8 - med_3)\n    \n    return {\n        \"valeur\": round(ecart, 2),\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": sub_df['id_mutation'].tolist(),\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": [3, 8],\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Calcul de l'écart entre les prix médians au m² des appartements des 8e et 3e arrondissements en 2024, en filtrant les ventes uniques d'appartements avec des valeurs et surfaces valides.",
+      "resultat": {
+        "valeur": 2528.9,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": [
+            3,
+            8
+          ],
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1554,
+        "nb_ids_distincts": 1552
+      },
+      "problemes": [
+        "2 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "9 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 2.3097465001046658,
+      "duree_execution_s": 1.7971778998617083,
+      "tokens_entree": 1187,
+      "tokens_sortie": 582
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "question": "D2",
+  "reference": 1120,
+  "systeme": "boucle",
+  "valeur": 1121,
+  "correct": false,
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 66.3,
+  "tokens_entree": 2938,
+  "tokens_sortie": 1247,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    # 1. Filtrer les ventes de base\n    ventes = df[df['nature_mutation'] == 'Vente'].dropna(subset=['valeur_fonciere']).copy()\n    \n    # 2. Identifier les lignes qui sont des appartements\n    is_apt = (ventes['type_local'] == 'Appartement') & (ventes['surface_reelle_bati'] > 0)\n    \n    # 3. Regrouper par mutation pour vérifier les critères de \"vente d'un appartement\"\n    # \"exactement un appartement et aucun autre appartement, maison ou local commercial\"\n    # On compte pour chaque mutation le nombre d'appartements, de maisons et de locaux commerciaux.\n    \n    # Masques pour les différents types\n    is_maison = (ventes['type_local'] == 'Maison') & (ventes['surface_reelle_bati'] > 0)\n    is_comm = ventes['type_local'].str.contains('Local industriel. commercial ou assimilé', regex=False, na=False)\n    \n    agg_df = ventes.groupby('id_mutation').agg(\n        nb_apt=('type_local', lambda x: ((ventes.loc[x.index, 'type_local'] == 'Appartement') & (ventes.loc[x.index, 'surface_reelle_bati'] > 0)).sum()),\n        nb_maison=('type_local', lambda x: ((ventes.loc[x.index, 'type_local'] == 'Maison') & (ventes.loc[x.index, 'surface_reelle_bati'] > 0)).sum()),\n        nb_comm=('type_local', lambda x: ventes.loc[x.index, 'type_local'].str.contains('Local industriel. commercial ou assimilé', regex=False, na=False).sum()),\n        annee=('annee', 'first'),\n        arrondissement=('arrondissement', 'first')\n    )\n    \n    # Condition de vente d'un appartement unique\n    valid_mutations = agg_df[\n        (agg_df['nb_apt'] == 1) &\n        (agg_df['nb_maison'] == 0) &\n        (agg_df['nb_comm'] == 0) &\n        (agg_df['annee'] == 2022) &\n        (agg_df['arrondissement'] == 6)\n    ]\n    \n    ids = valid_mutations.index.tolist()\n    \n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "On filtre les ventes pour ne garder que celles correspondant à des transactions composées d'un unique appartement sans autre bien principal, dans le 6e arrondissement en 2022.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (60 s)."
+      ],
+      "duree_modele_s": 2.6306008000392467,
+      "duree_execution_s": 60.030062600038946,
+      "tokens_entree": 1113,
+      "tokens_sortie": 741
+    },
+    {
+      "tentative": 2,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    ventes = df[df['nature_mutation'] == 'Vente'].dropna(subset=['valeur_fonciere']).copy()\n    \n    is_apt = (ventes['type_local'] == 'Appartement') & (ventes['surface_reelle_bati'] > 0)\n    is_maison = (ventes['type_local'] == 'Maison') & (ventes['surface_reelle_bati'] > 0)\n    is_comm = ventes['type_local'] == 'Local industriel. commercial ou assimilé'\n    \n    ventes['is_apt'] = is_apt.astype(int)\n    ventes['is_maison'] = is_maison.astype(int)\n    ventes['is_comm'] = is_comm.astype(int)\n    \n    agg = ventes.groupby('id_mutation').agg(\n        nb_apt=('is_apt', 'sum'),\n        nb_maison=('is_maison', 'sum'),\n        nb_comm=('is_comm', 'sum'),\n        annee=('annee', 'first'),\n        arrondissement=('arrondissement', 'first')\n    )\n    \n    valid = agg[\n        (agg['nb_apt'] == 1) &\n        (agg['nb_maison'] == 0) &\n        (agg['nb_comm'] == 0) &\n        (agg['annee'] == 2022) &\n        (agg['arrondissement'] == 6)\n    ]\n    \n    ids = valid.index.tolist()\n    \n    return {\n        \"valeur\": int(len(ids)),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Optimisation du calcul des agrégations par mutation en évitant les lambdas lents pour respecter la limite de temps.",
+      "resultat": {
+        "valeur": 1121,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 6,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1121,
+        "nb_ids_distincts": 1121
+      },
+      "problemes": [],
+      "duree_modele_s": 1.6928131999447942,
+      "duree_execution_s": 1.7590681000147015,
+      "tokens_entree": 1825,
+      "tokens_sortie": 506
+    }
+  ]
+}

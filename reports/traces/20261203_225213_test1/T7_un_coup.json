@@ -1,0 +1,39 @@
+{
+  "question": "T7",
+  "reference": 480000.0,
+  "systeme": "un_coup",
+  "valeur": 489950.0,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 5.3,
+  "tokens_entree": 1166,
+  "tokens_sortie": 326,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\n\ndef analyse(df):\n    # Filtrer par nature de mutation et type de local\n    df_ventes = df[\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Maison') &\n        (df['annee'] == 2023) &\n        (df['arrondissement'] == 12) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    ]\n    \n    # Calculer la médiane de la valeur foncière\n    prix_median = float(df_ventes['valeur_fonciere'].median())\n    ids = df_ventes['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": prix_median,\n        \"unite\": \"eur\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 12,\n            \"type_bien\": \"Maison\"\n        }\n    }\n",
+      "explication": "Filtrage vectorisé des ventes de maisons en 2023 dans le 12e arrondissement avec des données valides, puis calcul du prix médian de la valeur foncière.",
+      "resultat": {
+        "valeur": 489950.0,
+        "unite": "eur",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 12,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 207,
+        "nb_ids_distincts": 180
+      },
+      "problemes": [
+        "27 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "29 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 3.7706546001136303,
+      "duree_execution_s": 1.2831310997717083,
+      "tokens_entree": 1166,
+      "tokens_sortie": 326
+    }
+  ]
+}

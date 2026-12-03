@@ -1,0 +1,52 @@
+{
+  "question": "N5",
+  "reference": 8,
+  "systeme": "boucle",
+  "valeur": 8,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 9.4,
+  "tokens_entree": 3266,
+  "tokens_sortie": 1192,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)].copy()\n    \n    is_appart = df_vente['type_local'].eq('Appartement')\n    is_maison = df_vente['type_local'].eq('Maison')\n    is_com = df_vente['type_local'].eq('Local industriel. commercial ou assimilé')\n    is_autre = df_vente['type_local'].eq('vide')\n    \n    grouped = df_vente.assign(\n        nb_appart=is_appart,\n        nb_maison=is_maison,\n        nb_com=is_com,\n        nb_autre=is_autre\n    ).groupby('id_mutation').agg({\n        'nb_appart': 'sum',\n        'nb_maison': 'sum',\n        'nb_com': 'sum',\n        'nb_autre': 'sum',\n        'annee': 'first',\n        'arrondissement': 'first'\n    })\n    \n    valid_ventes = grouped(\n        (grouped['nb_appart'].eq(1)) &\n        (grouped['nb_maison'].eq(0)) &\n        (grouped['nb_com'].eq(0)) &\n        (grouped['nb_autre'].eq(0)) &\n        (grouped['annee'].eq(2023))\n    )\n    \n    counts = valid_ventes.groupby('arrondissement').size()\n    top_arr = int(counts.idxmax())\n    \n    ids_list = valid_ventes[valid_ventes['arrondissement'].eq(top_arr)].index.tolist()\n    \n    return {\n        \"valeur\": top_arr,\n        \"unite\": \"arrondissement\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": ids_list,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": top_arr,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "On filtre les ventes d'appartements valides pour l'année 2023 selon les critères DVF, puis on compte le nombre de ventes par arrondissement pour identifier celui qui en a vendu le plus.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTraceback (most recent call last):\n  File \"C:\\Users\\david\\AppData\\Local\\Temp\\tmpv_ldss_2\\lanceur.py\", line 8, in <module>\n    resultat = espace[\"analyse\"](df)\n  File \"<string>\", line 23, in analyse\nTypeError: 'DataFrame' object is not callable\n"
+      ],
+      "duree_modele_s": 1.8732897001318634,
+      "duree_execution_s": 0.9093200000934303,
+      "tokens_entree": 1315,
+      "tokens_sortie": 596
+    },
+    {
+      "tentative": 2,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)].copy()\n    \n    is_appart = df_vente['type_local'].eq('Appartement')\n    is_maison = df_vente['type_local'].eq('Maison')\n    is_com = df_vente['type_local'].eq('Local industriel. commercial ou assimilé')\n    is_autre = df_vente['type_local'].eq('vide')\n    \n    grouped = df_vente.assign(\n        nb_appart=is_appart,\n        nb_maison=is_maison,\n        nb_com=is_com,\n        nb_autre=is_autre\n    ).groupby('id_mutation').agg({\n        'nb_appart': 'sum',\n        'nb_maison': 'sum',\n        'nb_com': 'sum',\n        'nb_autre': 'sum',\n        'annee': 'first',\n        'arrondissement': 'first'\n    })\n    \n    valid_ventes = grouped[\n        (grouped['nb_appart'].eq(1)) &\n        (grouped['nb_maison'].eq(0)) &\n        (grouped['nb_com'].eq(0)) &\n        (grouped['nb_autre'].eq(0)) &\n        (grouped['annee'].eq(2023))\n    ]\n    \n    counts = valid_ventes.groupby('arrondissement').size()\n    top_arr = int(counts.idxmax())\n    \n    ids_list = valid_ventes[valid_ventes['arrondissement'].eq(top_arr)].index.tolist()\n    \n    return {\n        \"valeur\": top_arr,\n        \"unite\": \"arrondissement\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": ids_list,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": top_arr,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Correction de l'erreur de syntaxe en remplaçant l'appel de fonction incorrect sur le DataFrame par un masquage booléen standard.",
+      "resultat": {
+        "valeur": 8,
+        "unite": "arrondissement",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 8,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 1122,
+        "nb_ids_distincts": 1122
+      },
+      "problemes": [],
+      "duree_modele_s": 5.54038989986293,
+      "duree_execution_s": 0.9413046000991017,
+      "tokens_entree": 1951,
+      "tokens_sortie": 596
+    }
+  ]
+}

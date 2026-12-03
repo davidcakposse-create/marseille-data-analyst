@@ -1,0 +1,65 @@
+{
+  "question": "N1",
+  "reference": 2426.09126984127,
+  "systeme": "boucle",
+  "valeur": 2426.09126984127,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 6.2,
+  "tokens_entree": 3341,
+  "tokens_sortie": 1063,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['valeur_fonciere'].notna()) &\n        (df['annee'] == 2022) &\n        (df['arrondissement'] == 13)\n    )\n    df_v = df[mask]\n    \n    counts = df_v.assign(\n        est_appt=df_v['type_local'].eq('Appartement'),\n        est_maison=df_v['type_local'].eq('Maison'),\n        est_com=df_v['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation')[['est_appt', 'est_maison', 'est_com']].sum()\n    \n    valid_ids = counts.index[(counts['est_appt'] == 1) & (counts['est_maison'] == 0) & (counts['est_com'] == 0)]\n    \n    df_app = df_v[df_v['id_mutation'].isin(valid_ids) & (df_v['type_local'] == 'Appartement') & (df_v['surface_reelle_bati'] > 0)]\n    \n    prix_m2 = df_app['valeur_fonciere'] / df_app['surface_reelle_bati']\n    med = float(prix_m2.median())\n    \n    return {\n        \"valeur\": med,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": df_app['id_mutation'].tolist(),\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 13,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Filtrage des ventes d'appartements uniques dans le 13e arrondissement en 2022, calcul du prix au m² et de sa médiane.",
+      "resultat": {
+        "valeur": 2423.6111111111113,
+        "unite": "eur_m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 13,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 941,
+        "nb_ids_distincts": 941
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere  type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2022-152765           Vente         110000.0 Appartement                 60.0                        4.0   2022              13\n2022-152765           Vente         110000.0 Appartement                 51.0                        3.0   2022               9\n2022-152765           Vente         110000.0  Dépendance                  NaN                        0.0   2022               9"
+      ],
+      "duree_modele_s": 1.3364393999800086,
+      "duree_execution_s": 0.9479015001561493,
+      "tokens_entree": 1320,
+      "tokens_sortie": 521
+    },
+    {
+      "tentative": 2,
+      "code": "def analyse(df):\n    mask_base = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['valeur_fonciere'].notna())\n    )\n    df_v = df[mask_base]\n    \n    counts = df_v.assign(\n        est_appt=df_v['type_local'].eq('Appartement'),\n        est_maison=df_v['type_local'].eq('Maison'),\n        est_com=df_v['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation')[['est_appt', 'est_maison', 'est_com']].sum()\n    \n    valid_ids = counts.index[(counts['est_appt'] == 1) & (counts['est_maison'] == 0) & (counts['est_com'] == 0)]\n    \n    df_app = df_v[\n        df_v['id_mutation'].isin(valid_ids) &\n        (df_v['type_local'] == 'Appartement') &\n        (df_v['surface_reelle_bati'] > 0) &\n        (df['annee'] == 2022) &\n        (df['arrondissement'] == 13)\n    ]\n    \n    prix_m2 = df_app['valeur_fonciere'] / df_app['surface_reelle_bati']\n    med = float(prix_m2.median())\n    \n    return {\n        \"valeur\": med,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": df_app['id_mutation'].tolist(),\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 13,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Le filtrage sur l'arrondissement et l'année doit s'appliquer globalement sur l'appartement et non sur l'ensemble de la mutation pour éviter de conserver des lignes multi-arrondissements.",
+      "resultat": {
+        "valeur": 2426.09126984127,
+        "unite": "eur_m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 13,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 940,
+        "nb_ids_distincts": 940
+      },
+      "problemes": [],
+      "duree_modele_s": 1.9814140000380576,
+      "duree_execution_s": 1.4247796998824924,
+      "tokens_entree": 2021,
+      "tokens_sortie": 542
+    }
+  ]
+}

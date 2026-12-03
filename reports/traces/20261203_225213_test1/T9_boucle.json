@@ -1,0 +1,36 @@
+{
+  "question": "T9",
+  "reference": 69.01392757660167,
+  "systeme": "boucle",
+  "valeur": 0.0,
+  "correct": "False",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 5.0,
+  "tokens_entree": 1174,
+  "tokens_sortie": 569,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef analyse(df):\n    df_vente = df[df['nature_mutation'] == 'Vente'].copy()\n    \n    mask_valid = (\n        df_vente['valeur_fonciere'].notna() &\n        (df_vente['surface_reelle_bati'] > 0) &\n        (df_vente['annee'] == 2024)\n    )\n    df_valid = df_vente[mask_valid]\n    \n    counts = df_valid.groupby(['id_mutation', 'type_local']).size().unstack(fill_value=0)\n    \n    for col in ['Appartement', 'Maison', 'Dépendance', 'Local industriel. commercial ou assimilé']:\n        if col not in counts.columns:\n            counts[col] = 0\n            \n    valid_ap = (\n        (counts['Appartement'] == 1) &\n        (counts['Maison'] == 0) &\n        (counts['Local industriel. commercial ou assimilé'] == 0)\n    )\n    \n    ids_appartements = counts[valid_ap].index.tolist()\n    \n    df_appart = df_valid[df_valid['id_mutation'].isin(ids_appartements)]\n    \n    dep_counts = df_appart.groupby('id_mutation')['type_local'].apply(lambda x: (x == 'Dépendance').any())\n    \n    ids_avec_dep = dep_counts[dep_counts].index.tolist()\n    \n    total_appart = len(ids_appartements)\n    part = (len(ids_avec_dep) / total_appart * 100) if total_appart > 0 else 0.0\n    \n    return {\n        \"valeur\": round(float(part), 2),\n        \"unite\": \"pourcent\",\n        \"ids_ventes\": sorted(ids_appartements),\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": None,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Filtrage des ventes d'appartements uniques de 2024 avec surface > 0, puis calcul du pourcentage de ces ventes contenant au moins une dépendance.",
+      "resultat": {
+        "valeur": 0.0,
+        "unite": "pourcent",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": null,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 8975,
+        "nb_ids_distincts": 8975
+      },
+      "problemes": [],
+      "duree_modele_s": 2.5026133998762816,
+      "duree_execution_s": 2.1213750999886543,
+      "tokens_entree": 1174,
+      "tokens_sortie": 569
+    }
+  ]
+}

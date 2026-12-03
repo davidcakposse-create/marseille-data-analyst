@@ -1,0 +1,19 @@
+{
+  "question": "N1",
+  "reference": 2426.09126984127,
+  "systeme": "llm_seul",
+  "valeur": 2187,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 12.2,
+  "tokens_entree": 257,
+  "tokens_sortie": 76,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 2187,\n  \"explication\": \"Le prix médian au m² des appartements vendus dans le 13e arrondissement de Marseille en 2022 est de 2187 euros, calculé à partir des données DVF filtrées selon les critères de surface et de prix.\"\n}"
+    }
+  ]
+}

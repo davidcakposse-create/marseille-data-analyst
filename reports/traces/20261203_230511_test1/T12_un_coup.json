@@ -1,0 +1,36 @@
+{
+  "question": "T12",
+  "reference": 15694,
+  "systeme": "un_coup",
+  "valeur": 15694,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 2.0,
+  "tokens_entree": 1158,
+  "tokens_sortie": 208,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    mask = (df['nature_mutation'] == 'Vente') & (df['annee'] == 2025)\n    filtered_df = df[mask]\n    ids = filtered_df['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\"annee\": 2025, \"arrondissement\": None, \"type_bien\": None}\n    }",
+      "explication": "Le nombre de ventes à Marseille en 2025 est obtenu en filtrant le DataFrame sur la nature de mutation égale à 'Vente' et sur l'année 2025, puis en comptant les identifiants uniques de mutations correspondants.",
+      "resultat": {
+        "valeur": 15694,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 15694,
+        "nb_ids_distincts": 15694
+      },
+      "problemes": [],
+      "duree_modele_s": 0.8031630001496524,
+      "duree_execution_s": 0.9441025999840349,
+      "tokens_entree": 1158,
+      "tokens_sortie": 208
+    }
+  ]
+}

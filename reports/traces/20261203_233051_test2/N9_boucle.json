@@ -1,0 +1,39 @@
+{
+  "question": "N9",
+  "reference": 4032.281503121666,
+  "systeme": "boucle",
+  "valeur": 4032.281503121666,
+  "correct": "True",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 7.6,
+  "tokens_entree": 1319,
+  "tokens_sortie": 600,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    valid_nature = df[\"nature_mutation\"].eq(\"Vente\")\n    valid_valeur = df[\"valeur_fonciere\"].notna()\n    valid_surf = df[\"surface_reelle_bati\"].gt(0)\n    \n    is_appart = df[\"type_local\"].eq(\"Appartement\")\n    is_maison = df[\"type_local\"].eq(\"Maison\")\n    is_comm = df[\"type_local\"].eq(\"Local industriel. commercial ou assimilé\")\n    \n    counts = df.assign(\n        is_appart=is_appart,\n        is_maison=is_maison,\n        is_comm=is_comm\n    ).groupby(\"id_mutation\")[[\"is_appart\", \"is_maison\", \"is_comm\"]].sum()\n    \n    valid_mutations = counts.index[\n        (counts[\"is_appart\"].eq(1)) &\n        (counts[\"is_maison\"].eq(0)) &\n        (counts[\"is_comm\"].eq(0))\n    ]\n    \n    subset = df[\n        df[\"id_mutation\"].isin(valid_mutations) &\n        valid_nature &\n        valid_valeur &\n        valid_surf &\n        is_appart &\n        df[\"annee\"].eq(2025) &\n        df[\"arrondissement\"].eq(6)\n    ]\n    \n    prix_m2 = subset[\"valeur_fonciere\"] / subset[\"surface_reelle_bati\"]\n    valeur_moyenne = float(prix_m2.mean()) if len(prix_m2) > 0 else 0.0\n    \n    return {\n        \"valeur\": valeur_moyenne,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"moyenne\",\n        \"ids_ventes\": subset[\"id_mutation\"].unique().tolist(),\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Calcul du prix moyen au m2 pour les ventes d'appartements uniques dans le 6e arrondissement en 2025.",
+      "resultat": {
+        "valeur": 4032.281503121666,
+        "unite": "eur_m2",
+        "statistique": "moyenne",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 6,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 863,
+        "nb_ids_distincts": 863
+      },
+      "problemes": [],
+      "duree_modele_s": 6.078274100087583,
+      "duree_execution_s": 1.3005496999248862,
+      "tokens_entree": 1319,
+      "tokens_sortie": 600
+    }
+  ]
+}

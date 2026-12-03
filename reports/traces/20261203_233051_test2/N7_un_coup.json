@@ -1,0 +1,45 @@
+{
+  "question": "N7",
+  "reference": 479,
+  "systeme": "un_coup",
+  "valeur": 479,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 8.4,
+  "tokens_entree": 1316,
+  "tokens_sortie": 272,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (df[\"nature_mutation\"] == \"Adjudication\") & (df[\"annee\"].between(2021, 2025))\n    ids = df.loc[mask, \"id_mutation\"].dropna().unique().tolist()\n    nb = int(df.loc[mask, \"id_mutation\"].nunique())\n    return {\n        \"valeur\": nb,\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": [2021, 2022, 2023, 2024, 2025],\n            \"arrondissement\": None,\n            \"type_bien\": None,\n            \"pieces\": None,\n            \"autre_condition\": \"nature_mutation == Adjudication\"\n        }\n    }",
+      "explication": "Le calcul filtre les mutations de type adjudication entre 2021 et 2025 inclus, puis compte le nombre d'identifiants de vente uniques correspondants.",
+      "resultat": {
+        "valeur": 479,
+        "unite": "nombre",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": [
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ],
+          "arrondissement": null,
+          "type_bien": null,
+          "pieces": null,
+          "autre_condition": "nature_mutation == Adjudication"
+        },
+        "nb_ids": 479,
+        "nb_ids_distincts": 479
+      },
+      "problemes": [],
+      "duree_modele_s": 7.358115299837664,
+      "duree_execution_s": 0.9035256998613477,
+      "tokens_entree": 1316,
+      "tokens_sortie": 272
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "question": "T9",
+  "reference": 69.01392757660167,
+  "systeme": "llm_seul",
+  "valeur": 45.2,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 4.7,
+  "tokens_entree": 261,
+  "tokens_sortie": 70,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 45.2,\n  \"explication\": \"La part des ventes d'appartements en 2024 à Marseille comprenant au moins une dépendance (cave ou parking) est estimée à environ 45,2 % sur la base des données DVF filtrées.\"\n}"
+    }
+  ]
+}

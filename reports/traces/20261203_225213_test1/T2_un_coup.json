@@ -1,0 +1,39 @@
+{
+  "question": "T2",
+  "reference": 5371.71052631579,
+  "systeme": "un_coup",
+  "valeur": 5396.644295302013,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 6.8,
+  "tokens_entree": 1168,
+  "tokens_sortie": 350,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Maison') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0) &\n        (df['annee'] == 2025) &\n        (df['arrondissement'] == 9)\n    )\n    \n    filtered_df = df[mask].copy()\n    filtered_df['prix_m2'] = filtered_df['valeur_fonciere'] / filtered_df['surface_reelle_bati']\n    \n    mediane = float(filtered_df['prix_m2'].median()) if not filtered_df.empty else 0.0\n    ids = filtered_df['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": mediane,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 9,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Filtrage vectorisé sur les ventes de maisons dans le 9e arrondissement en 2025 avec prix et surface valides, puis calcul de la médiane du ratio prix/surface.",
+      "resultat": {
+        "valeur": 5396.644295302013,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 9,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 153,
+        "nb_ids_distincts": 138
+      },
+      "problemes": [
+        "15 ventes sont comptées plusieurs fois (même id_mutation). Une vente peut occuper plusieurs lignes : il faut la compter une seule fois.",
+        "16 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 5.086996699916199,
+      "duree_execution_s": 1.4891874000895768,
+      "tokens_entree": 1168,
+      "tokens_sortie": 350
+    }
+  ]
+}

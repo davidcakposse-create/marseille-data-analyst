@@ -1,0 +1,19 @@
+{
+  "question": "T2",
+  "reference": 5371.71052631579,
+  "systeme": "llm_seul",
+  "valeur": 4450,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 4.6,
+  "tokens_entree": 255,
+  "tokens_sortie": 64,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 4450,\n  \"explication\": \"Le prix médian au m² des maisons vendues dans le 9e arrondissement de Marseille en 2025 est estimé à 4450 euros d'après les données DVF.\"\n}"
+    }
+  ]
+}

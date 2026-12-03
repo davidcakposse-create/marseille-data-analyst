@@ -1,0 +1,60 @@
+{
+  "question": "Combien de maisons ont été vendues dans le 9e arrondissement en 2025 ?",
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 6.718308300012723,
+  "tokens_entree": 3417,
+  "tokens_sortie": 1271,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask_vente = df['nature_mutation'].eq('Vente')\n    df_v = df[mask_vente & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    \n    counts = df_v.assign(\n        is_maison=df_v['type_local'].eq('Maison'),\n        is_appart=df_v['type_local'].eq('Appartement'),\n        is_comm=df_v['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation').agg(\n        nb_maison=('is_maison', 'sum'),\n        nb_appart=('is_appart', 'sum'),\n        nb_comm=('is_comm', 'sum'),\n        arrondissement=('arrondissement', 'first'),\n        annee=('annee', 'first')\n    )\n    \n    valid_ids = counts[\n        (counts['nb_maison'].eq(1)) &\n        (counts['nb_appart'].eq(0)) &\n        (counts['nb_comm'].eq(0)) &\n        (counts['arrondissement'].eq(9)) &\n        (counts['annee'].eq(2025))\n    ].index.tolist()\n    \n    return {\n        \"valeur\": len(valid_ids),\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": valid_ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 9,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Filtrage des ventes de maisons uniques (sans autre bien principal ni local commercial) dans le 9e arrondissement en 2025 avec un prix et une surface valides.",
+      "resultat": {
+        "valeur": 124,
+        "unite": "nombre",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 9,
+          "type_bien": "Maison",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 124,
+        "nb_ids_distincts": 124
+      },
+      "problemes": [
+        "2 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2025-134227           Vente         578600.0                                   Maison                 54.0                        3.0   2025               9\n2025-134227           Vente         578600.0                               Dépendance                  NaN                        0.0   2025               9\n2025-134227           Vente         578600.0 Local industriel. commercial ou assimilé                  NaN                        0.0   2025               9\n2025-134227           Vente         578600.0 Local industriel. commercial ou assimilé                  NaN                        0.0   2025               9\n2025-135152           Vente         385000.0 Local industriel. commercial ou assimilé                  NaN                        0.0   2025               9\n2025-135152           Vente         385000.0                                   Maison                 62.0                        3.0   2025               9"
+      ],
+      "duree_modele_s": 2.076840199995786,
+      "duree_execution_s": 0.9891481997910887,
+      "tokens_entree": 1313,
+      "tokens_sortie": 480
+    },
+    {
+      "tentative": 2,
+      "code": "def analyse(df):\n    mask_vente = df['nature_mutation'].eq('Vente')\n    df_v = df[mask_vente & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    \n    counts = df_v.assign(\n        is_maison=df_v['type_local'].eq('Maison'),\n        is_appart=df_v['type_local'].eq('Appartement'),\n        is_comm=df_v['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation').agg(\n        nb_maison=('is_maison', 'sum'),\n        nb_appart=('is_appart', 'sum'),\n        nb_comm=('is_comm', 'sum'),\n        arrondissement=('arrondissement', 'first'),\n        annee=('annee', 'first')\n    )\n    \n    valid_ids = counts[\n        (counts['nb_maison'].eq(1)) &\n        (counts['nb_appart'].eq(0)) &\n        (counts['nb_comm'].eq(0)) &\n        (counts['arrondissement'].eq(9)) &\n        (counts['annee'].eq(2025))\n    ].index.tolist()\n    \n    # Filtrer aussi sur les lignes de la base globale df pour exclure les mutations ayant des locaux commerciaux dans d'autres lignes non valides\n    all_counts = df.assign(\n        is_maison=df['type_local'].eq('Maison'),\n        is_appart=df['type_local'].eq('Appartement'),\n        is_comm=df['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation').agg(\n        total_maison=('is_maison', 'sum'),\n        total_appart=('is_appart', 'sum'),\n        total_comm=('is_comm', 'sum'),\n        arrondissement=('arrondissement', 'first'),\n        annee=('annee', 'first')\n    )\n    \n    strict_valid_ids = all_counts[\n        (all_counts['total_maison'].eq(1)) &\n        (all_counts['total_appart'].eq(0)) &\n        (all_counts['total_comm'].eq(0)) &\n        (all_counts['arrondissement'].eq(9)) &\n        (all_counts['annee'].eq(2025))\n    ].index.intersection(df_v['id_mutation']).tolist()\n    \n    return {\n        \"valeur\": len(strict_valid_ids),\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": strict_valid_ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 9,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "On filtre les ventes de maisons en s'assurant via un groupby global sur l'ensemble des lignes de chaque mutation qu'aucun local commercial ou autre bien non autorisé n'est présent dans la transaction.",
+      "resultat": {
+        "valeur": 122,
+        "unite": "nombre",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 9,
+          "type_bien": "Maison",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 122,
+        "nb_ids_distincts": 122
+      },
+      "problemes": [],
+      "duree_modele_s": 2.0171429000329226,
+      "duree_execution_s": 1.0252894000150263,
+      "tokens_entree": 2104,
+      "tokens_sortie": 791
+    }
+  ]
+}

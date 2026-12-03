@@ -1,0 +1,44 @@
+{
+  "question": "N8",
+  "reference": -2.9017578082900286,
+  "systeme": "un_coup",
+  "valeur": -2.82,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 4.9,
+  "tokens_entree": 1328,
+  "tokens_sortie": 808,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    # 1. Filtrer les ventes standard\n    ventes_base = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna()]\n    \n    # 2. Identifier le nombre d'appartements et de maisons par mutation\n    types_counts = (Client := df.assign(\n        est_appart=df['type_local'].eq('Appartement'),\n        est_maison=df['type_local'].eq('Maison'),\n        est_autre=df['type_local'].isin(['Local industriel. commercial ou assimilé'])\n    )).groupby('id_mutation')[['est_appart', 'est_maison', 'est_autre']].sum()\n    \n    # 3. Vente d'une maison : exactement 1 maison, 0 appart, 0 autre\n    ids_maisons_valides = types_counts[\n        (types_counts['est_maison'].eq(1)) &\n        (types_counts['est_appart'].eq(0)) &\n        (types_counts['est_autre'].eq(0))\n    ].index\n    \n    # 4. Filtrer le df pour ces mutations, en gardant la ligne de la maison pour récupérer surface et métadonnées\n    df_maisons = df[\n        df['id_mutation'].isin(ids_maisons_valides) &\n        df['type_local'].eq('Maison') &\n        df['surface_reelle_bati'].gt(0) &\n        df['valeur_fonciere'].notna() &\n        df['annee'].isin([2022, 2024])\n    ].copy()\n    \n    # 5. Calcul du prix au m²\n    df_maisons['prix_m2'] = df_maisons['valeur_fonciere'] / df_maisons['surface_reelle_bati']\n    \n    # 6. Calcul des prix médians par année\n    med_2022 = df_maisons.loc[df_maisons['annee'].eq(2022), 'prix_m2'].median()\n    med_2024 = df_maisons.loc[df_maisons['annee'].eq(2024), 'prix_m2'].median()\n    \n    # 7. Évolution en pourcent\n    evolution = ((med_2024 - med_2022) / med_2022) * 100\n    \n    # IDs des ventes utilisées\n    ids_utilises = df_maisons['id_mutation'].unique().tolist()\n    \n    return {\n        \"valeur\": round(evolution, 2),\n        \"unite\": \"pourcent\",\n        \"statistique\": \"autre\",\n        \"ids_ventes\": ids_utilises,\n        \"filtres\": {\n            \"annee\": [2022, 2024],\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Calcul du prix médian au m² des maisons exclusives pour 2022 et 2024, suivi du calcul de leur évolution en pourcentage.",
+      "resultat": {
+        "valeur": -2.82,
+        "unite": "pourcent",
+        "statistique": "autre",
+        "filtres": {
+          "annee": [
+            2022,
+            2024
+          ],
+          "arrondissement": null,
+          "type_bien": "Maison",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 2823,
+        "nb_ids_distincts": 2823
+      },
+      "problemes": [
+        "13 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere type_local  surface_reelle_bati  nombre_pieces_principales  annee  arrondissement\n2022-153125    Adjudication        1013100.0 Dépendance                  NaN                        0.0   2022              12\n2022-153125    Adjudication        1013100.0 Dépendance                  NaN                        0.0   2022              12\n2022-153125    Adjudication        1013100.0     Maison                136.0                        6.0   2022              12\n2022-158260    Adjudication         146000.0     Maison                 80.0                        3.0   2022              15"
+      ],
+      "duree_modele_s": 3.6939095000270754,
+      "duree_execution_s": 1.0649858000688255,
+      "tokens_entree": 1328,
+      "tokens_sortie": 808
+    }
+  ]
+}

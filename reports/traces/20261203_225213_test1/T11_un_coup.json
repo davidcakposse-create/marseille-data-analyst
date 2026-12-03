@@ -1,0 +1,36 @@
+{
+  "question": "T11",
+  "reference": 870,
+  "systeme": "un_coup",
+  "valeur": 870,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 22.7,
+  "tokens_entree": 1171,
+  "tokens_sortie": 239,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente en l\\'état futur d\\'achèvement') &\n        (df['annee'] == 2024)\n    )\n    subset = df[mask]\n    ids = subset['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": int(subset['id_mutation'].nunique()),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": None,\n            \"type_bien\": None\n        }\n    }",
+      "explication": "Le code filtre le DataFrame pour ne garder que les lignes correspondant aux ventes en l'état futur d'achèvement (VEFA) réalisées en 2024, puis compte le nombre d'identifiants de mutation uniques.",
+      "resultat": {
+        "valeur": 870,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 870,
+        "nb_ids_distincts": 870
+      },
+      "problemes": [],
+      "duree_modele_s": 21.71256220014766,
+      "duree_execution_s": 0.8688525001052767,
+      "tokens_entree": 1171,
+      "tokens_sortie": 239
+    }
+  ]
+}

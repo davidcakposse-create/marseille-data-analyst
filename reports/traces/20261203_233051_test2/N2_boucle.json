@@ -1,0 +1,39 @@
+{
+  "question": "N2",
+  "reference": 110,
+  "systeme": "boucle",
+  "valeur": 110,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 7.9,
+  "tokens_entree": 1319,
+  "tokens_sortie": 567,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask_base = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2025) &\n        (df['arrondissement'] == 7) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    \n    df_v = df[mask_base]\n    \n    counts = df_v.assign(\n        is_appart=df_v['type_local'].eq('Appartement'),\n        is_maison=df_v['type_local'].eq('Maison'),\n        is_com=df_v['type_local'].eq('Local industriel. commercial ou assimilé')\n    ).groupby('id_mutation').agg(\n        nb_appart=('is_appart', 'sum'),\n        nb_maison=('is_maison', 'sum'),\n        nb_com=('is_com', 'sum'),\n        pieces=('nombre_pieces_principales', lambda x: x[df_v.loc[x.index, 'type_local'].eq('Appartement')].iloc[0] if (df_v.loc[x.index, 'type_local'] == 'Appartement').any() else 0)\n    )\n    \n    valid_mutations = counts[\n        (counts['nb_appart'] == 1) &\n        (counts['nb_maison'] == 0) &\n        (counts['nb_com'] == 0) &\n        (counts['pieces'] == 4)\n    ].index.tolist()\n    \n    return {\n        \"valeur\": len(valid_mutations),\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": valid_mutations,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 7,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 4,\n            \"autre_condition\": None\n        }\n    }\n",
+      "explication": "Filtrage des ventes de 2025 dans le 7e arrondissement avec un prix et une surface valides, puis identification des mutations contenant exactement un appartement de 4 pièces et aucun autre bien principal.",
+      "resultat": {
+        "valeur": 110,
+        "unite": "nombre",
+        "statistique": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": 7,
+          "type_bien": "Appartement",
+          "pieces": 4,
+          "autre_condition": null
+        },
+        "nb_ids": 110,
+        "nb_ids_distincts": 110
+      },
+      "problemes": [],
+      "duree_modele_s": 6.355238600168377,
+      "duree_execution_s": 1.3703533001244068,
+      "tokens_entree": 1319,
+      "tokens_sortie": 567
+    }
+  ]
+}

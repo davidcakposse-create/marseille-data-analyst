@@ -1,0 +1,19 @@
+{
+  "question": "T6",
+  "reference": 1232,
+  "systeme": "llm_seul",
+  "valeur": 1824,
+  "correct": false,
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 3.0,
+  "tokens_entree": 246,
+  "tokens_sortie": 52,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 1824,\n  \"explication\": \"Il y a eu 1824 ventes de maisons conformes aux critères à Marseille en 2023 selon les données DVF.\"\n}"
+    }
+  ]
+}

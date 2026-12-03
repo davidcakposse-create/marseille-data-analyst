@@ -1,0 +1,38 @@
+{
+  "question": "T1",
+  "reference": 3212.8339140534263,
+  "systeme": "un_coup",
+  "valeur": 3214.285714285714,
+  "correct": "True",
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 8.7,
+  "tokens_entree": 1169,
+  "tokens_sortie": 567,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_type = df['type_local'] == 'Appartement'\n    mask_arr = df['arrondissement'] == 1\n    mask_annee = df['annee'] == 2023\n    mask_val_surf = df['valeur_fonciere'].notna() & (df['surface_reelle_bati'] > 0)\n    \n    sub = df[mask_vente & mask_type & mask_arr & mask_annee & mask_val_surf]\n    \n    counts = sub.groupby('id_mutation').agg(\n        nb_app=('type_local', lambda x: (x == 'Appartement').sum()),\n        nb_maison=('type_local', lambda x: (x == 'Maison').sum()),\n        nb_comm=('type_local', lambda x: (x.str.contains('commercial', na=False)).sum())\n    )\n    \n    valid_ids = counts[(counts['nb_app'] == 1) & (counts['nb_maison'] == 0) & (counts['nb_comm'] == 0)].index\n    \n    final_df = sub[sub['id_mutation'].isin(valid_ids) & (sub['type_local'] == 'Appartement')].copy()\n    final_df['prix_m2'] = final_df['valeur_fonciere'] / final_df['surface_reelle_bati']\n    \n    med_val = float(final_df['prix_m2'].median())\n    ids_list = final_df['id_mutation'].astype(str).tolist()\n    \n    return {\n        \"valeur\": med_val,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids_list,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 1,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Filtrage vectorisé des ventes d'appartements dans le 1er arrondissement en 2023 avec un prix et une surface valides, puis calcul de la médiane du prix au m².",
+      "resultat": {
+        "valeur": 3214.285714285714,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 1,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 685,
+        "nb_ids_distincts": 685
+      },
+      "problemes": [
+        "11 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type dans toute la vente, aucun autre appartement, maison ou local, prix renseigné et surface > 0). Exemple(s) :\nid_mutation nature_mutation  valeur_fonciere                               type_local  surface_reelle_bati  annee  arrondissement\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                215.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                114.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                 19.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                187.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                210.0   2023               1\n2023-129293           Vente        4000000.0                              Appartement                 52.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                 41.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                205.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                 50.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                108.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                188.0   2023               1\n2023-129293           Vente        4000000.0 Local industriel. commercial ou assimilé                205.0   2023               1\n2023-130235           Vente         708000.0                                   Maison                 63.0   2023               1\n2023-130235           Vente         708000.0                              Appartement                 60.0   2023               1\n2023-130235           Vente         708000.0                               Dépendance                  NaN   2023               1"
+      ],
+      "duree_modele_s": 6.946509900037199,
+      "duree_execution_s": 1.265263400040567,
+      "tokens_entree": 1169,
+      "tokens_sortie": 567
+    }
+  ]
+}

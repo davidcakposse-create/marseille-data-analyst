@@ -1,0 +1,59 @@
+{
+  "question": "D2",
+  "reference": 1120,
+  "systeme": "boucle",
+  "valeur": 1120,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 2,
+  "duree_s": 20.7,
+  "tokens_entree": 2586,
+  "tokens_sortie": 835,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['type_local'] == 'Appartement') &\n        (df['annee'] == 2022) &\n        (df['arrondissement'] == 6) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    df_filtered = df[mask]\n    ids = df_filtered['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "On filtre le DataFrame pour ne garder que les ventes d'appartements dans le 6e arrondissement pour l'année 2022 avec un prix et une surface valides, puis on compte le nombre unique d'identifiants de mutation.",
+      "resultat": {
+        "valeur": 1232,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 6,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1232,
+        "nb_ids_distincts": 1232
+      },
+      "problemes": [
+        "112 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 7.292394200107083,
+      "duree_execution_s": 1.564360599964857,
+      "tokens_entree": 1138,
+      "tokens_sortie": 306
+    },
+    {
+      "tentative": 2,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    df_v = df[df['nature_mutation'] == 'Vente'].copy()\n    df_v = df_v[df_v['valeur_fonciere'].notna()]\n    \n    counts = df_v.groupby('id_mutation')['type_local'].value_counts().unstack(fill_value=0)\n    \n    valid_cols = [c for c in ['Appartement', 'Maison', 'Local industriel. commercial ou assimilé'] if c in counts.columns]\n    has_other = counts[valid_cols].sum(axis=1) > 1 if valid_cols else pd.Series(False, index=counts.index)\n    \n    if 'Appartement' in counts.columns:\n        valid_ids = counts.index[(counts['Appartement'] == 1) & (~has_other)]\n    else:\n        valid_ids = pd.Index([])\n        \n    mask = (\n        df_v['id_mutation'].isin(valid_ids) &\n        (df_v['type_local'] == 'Appartement') &\n        (df_v['annee'] == 2022) &\n        (df_v['arrondissement'] == 6) &\n        (df_v['surface_reelle_bati'].notna()) &\n        (df_v['surface_reelle_bati'] > 0)\n    )\n    \n    df_filtered = df_v[mask]\n    ids = df_filtered['id_mutation'].unique().tolist()\n    \n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2022,\n            \"arrondissement\": 6,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "On filtre les mutations en s'assurant par un groupement sur id_mutation que chaque vente ne contient qu'un seul appartement et aucun autre bien résidentiel ou commercial majeur avant d'appliquer les critères de surface, de prix, d'année et d'arrondissement.",
+      "resultat": {
+        "valeur": 1120,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2022,
+          "arrondissement": 6,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 1120,
+        "nb_ids_distincts": 1120
+      },
+      "problemes": [],
+      "duree_modele_s": 8.452109500067309,
+      "duree_execution_s": 2.606798900058493,
+      "tokens_entree": 1448,
+      "tokens_sortie": 529
+    }
+  ]
+}

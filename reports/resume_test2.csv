@@ -1,0 +1,4 @@
+systeme,exactes,questions,verifiees,verifiees_mais_fausses,duree_moy_s,tentatives_moy,tokens_entree,tokens_sortie
+llm_seul,2,10,0,0,4.8,1.0,2579,667
+un_coup,8,10,5,0,10.6,1.0,13209,5749
+boucle,8,10,7,0,13.1,1.8,30236,10468

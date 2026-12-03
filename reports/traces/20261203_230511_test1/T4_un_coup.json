@@ -1,0 +1,28 @@
+{
+  "question": "T4",
+  "reference": 2535.7142857142853,
+  "systeme": "un_coup",
+  "valeur": null,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 87.6,
+  "tokens_entree": 1187,
+  "tokens_sortie": 518,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    import numpy as np\n    \n    mask_base = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2024) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'].notna()) &\n        (df['surface_reelle_bati'] > 0) &\n        (df['arrondissement'].isin([3, 8]))\n    )\n    \n    exclus = df.groupby('id_mutation')['type_local'].transform(lambda x: x.isin(['Appartement', 'Maison', 'Local industriel. commercial ou assimilé']).sum())\n    \n    mask_vente_unique = (\n        (df['type_local'] == 'Appartement') &\n        (exclus == 1)\n    )\n    \n    df_filtre = df[mask_base & mask_vente_unique].copy()\n    df_filtre['prix_m2'] = df_filtre['valeur_fonciere'] / df_filtre['surface_reelle_bati']\n    \n    med_8 = df_filtre[df_filtre['arrondissement'] == 8]['prix_m2'].median()\n    med_3 = df_filtre[df_filtre['arrondissement'] == 3]['prix_m2'].median()\n    \n    ecart = float(med_8 - med_3)\n    ids = df_filtre['id_mutation'].tolist()\n    \n    return {\n        \"valeur\": round(ecart, 2),\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": [3, 8],\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Calcul du prix médian au m² des appartements seuls pour les arrondissements 3 et 8 en 2024, puis calcul de la différence (8e - 3e).",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTemps d'exécution dépassé (30 s). Le code est trop lent : remplacer apply et lambda par des opérations vectorisées."
+      ],
+      "duree_modele_s": 57.528457700042054,
+      "duree_execution_s": 30.030290000140667,
+      "tokens_entree": 1187,
+      "tokens_sortie": 518
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "question": "T6",
+  "reference": 1232,
+  "systeme": "boucle",
+  "valeur": null,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 56.9,
+  "tokens_entree": 4199,
+  "tokens_sortie": 1203,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2023) &\n        (df['type_local'] == 'Maison') &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    df_filtre = df[mask]\n    ids = df_filtre['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "On filtre le DataFrame pour les ventes de maisons en 2023 ayant un prix et une surface valides, puis on compte les identifiants uniques de mutations.",
+      "resultat": {
+        "valeur": 1392,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": null,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 1392,
+        "nb_ids_distincts": 1392
+      },
+      "problemes": [
+        "160 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 1.2368363998830318,
+      "duree_execution_s": 1.5833445000462234,
+      "tokens_entree": 1159,
+      "tokens_sortie": 250
+    },
+    {
+      "tentative": 2,
+      "code": "def analyse(df):\n    base_mask = (df['nature_mutation'] == 'Vente') & (df['annee'] == 2023) & (df['valeur_fonciere'].notna()) & (df['surface_reelle_bati'] > 0)\n    \n    counts = df[base_mask].groupby('id_mutation')['type_local'].value_counts().unstack(fill_value=0)\n    \n    has_maison = counts.get('Maison', 0) == 1\n    no_other_app = counts.get('Appartement', 0) == 0\n    no_other_mai = (counts.get('Maison', 0) <= 1)\n    no_other_com = counts.get('Local industriel. commercial ou assimilé', 0) == 0\n    \n    valid_ids = counts.index[has_maison & no_other_app & no_other_mai & no_other_com]\n    \n    df_final = df[df['id_mutation'].isin(valid_ids) & (df['type_local'] == 'Maison') & (df['annee'] == 2023)]\n    ids = df_final['id_mutation'].unique().tolist()\n    \n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Isolation stricte des transactions comportant exactement une maison et aucun autre bien résidentiel ou commercial en regroupant par id_mutation.",
+      "resultat": {
+        "valeur": 1242,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": null,
+          "type_bien": "Maison"
+        },
+        "nb_ids": 1242,
+        "nb_ids_distincts": 1242
+      },
+      "problemes": [
+        "10 ventes ne sont pas des ventes d'un(e) Maison au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 23.51770480000414,
+      "duree_execution_s": 1.696634499821812,
+      "tokens_entree": 1433,
+      "tokens_sortie": 425
+    },
+    {
+      "tentative": 3,
+      "code": "def analyse(df):\n    base_mask = (\n        (df['nature_mutation'] == 'Vente') &\n        (df['annee'] == 2023) &\n        (df['valeur_fonciere'].notna()) &\n        (df['surface_reelle_bati'] > 0)\n    )\n    df_base = df[base_mask]\n    \n    counts = pd.crosstab(df_base['id_mutation'], df_base['type_local'])\n    \n    maison_col = 'Maison' if 'Maison' in counts.columns else None\n    appart_col = 'Appartement' if 'Appartement' in counts.columns else None\n    comm_col = 'Local industriel. commercial ou assimilé' if 'Local industriel. commercial ou assimilé' in counts.columns else None\n    \n    has_one_maison = counts[maison_col] == 1 if maison_col else pd.Series(False, index=counts.index)\n    no_appart = counts[appart_col] == 0 if appart_col else pd.Series(True, index=counts.index)\n    no_comm = counts[comm_col] == 0 if comm_col else pd.Series(True, index=counts.index)\n    \n    valid_mask = has_one_maison & no_appart & no_comm\n    valid_ids = counts.index[valid_mask].tolist()\n    \n    df_final = df_base[(df_base['id_mutation'].isin(valid_ids)) & (df_base['type_local'] == 'Maison')]\n    ids = df_final['id_mutation'].unique().tolist()\n    \n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": None,\n            \"type_bien\": \"Maison\"\n        }\n    }",
+      "explication": "Utilisation de crosstab pour compter strictement les types de biens par mutation et filtrer les ventes de maisons uniques sans autre bien incompatible.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nTraceback (most recent call last):\n  File \"C:\\Users\\david\\AppData\\Local\\Temp\\tmp8mnm1cdm\\lanceur.py\", line 8, in <module>\n    resultat = espace[\"analyse\"](df)\n  File \"<string>\", line 10, in analyse\nNameError: name 'pd' is not defined. Did you mean: 'id'?\n"
+      ],
+      "duree_modele_s": 27.555331700015813,
+      "duree_execution_s": 0.9265657002106309,
+      "tokens_entree": 1607,
+      "tokens_sortie": 528
+    }
+  ]
+}

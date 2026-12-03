@@ -1,0 +1,28 @@
+{
+  "question": "N2",
+  "reference": 110,
+  "systeme": "un_coup",
+  "valeur": null,
+  "correct": false,
+  "statut": "échec",
+  "tentatives": 1,
+  "duree_s": 5.8,
+  "tokens_entree": 1319,
+  "tokens_sortie": 490,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    mask_vente = df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & (df['surface_reelle_bati'] > 0)\n    mask_base = mask_vente & df['annee'].eq(2025) & df['arrondissement'].eq(7)\n    \n    sub = df[mask_base]\n    \n    counts = sub.assign(\n        est_appart=sub['type_local'].eq('Appartement'),\n        est_maison=sub['type_local'].eq('Maison'),\n        est_autre=sub['type_local'].isin(['Local industriel. commercial ou assimilé', 'vide'])\n    ).groupby('id_mutation').agg(\n        nb_apparts=('est_appart', 'sum'),\n        nb_maisons=('est_maisons', 'sum'),\n        nb_autres=('est_autre', 'sum'),\n        pieces=('nombre_pieces_principales', 'max')\n    )\n    \n    valid_mutations = counts[\n        (counts['nb_apparts'] == 1) &\n        (counts['nb_maisons'] == 0) &\n        (counts['nb_autres'] == 0) &\n        (counts['pieces'] == 4)\n    ].index.tolist()\n    \n    return {\n        \"valeur\": len(valid_mutations),\n        \"unite\": \"nombre\",\n        \"statistique\": \"nombre\",\n        \"ids_ventes\": valid_mutations,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": 7,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": 4,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Filtrage vectorisé des ventes d'appartements de 4 pièces dans le 7e arrondissement en 2025 respectant strictement les critères d'unicité du bien.",
+      "resultat": null,
+      "problemes": [
+        "Erreur à l'exécution :\nne 11, in analyse\n  File \"C:\\Users\\david\\Documents\\Cours M2\\marseille-data-analyst\\depot\\.venv\\Lib\\site-packages\\pandas\\core\\groupby\\generic.py\", line 2275, in aggregate\n    result = op.agg()\n  File \"C:\\Users\\david\\Documents\\Cours M2\\marseille-data-analyst\\depot\\.venv\\Lib\\site-packages\\pandas\\core\\apply.py\", line 350, in agg\n    return self.agg_dict_like()\n           ~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\david\\Documents\\Cours M2\\marseille-data-analyst\\depot\\.venv\\Lib\\site-packages\\pandas\\core\\apply.py\", line 582, in agg_dict_like\n    return self.agg_or_apply_dict_like(op_name=\"agg\")\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"C:\\Users\\david\\Documents\\Cours M2\\marseille-data-analyst\\depot\\.venv\\Lib\\site-packages\\pandas\\core\\apply.py\", line 1906, in agg_or_apply_dict_like\n    result_index, result_data = self.compute_dict_like(\n                                ~~~~~~~~~~~~~~~~~~~~~~^\n        op_name, selected_obj, selection, kwargs\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\Users\\david\\Documents\\Cours M2\\marseille-data-analyst\\depot\\.venv\\Lib\\site-packages\\pandas\\core\\apply.py\", line 621, in compute_dict_like\n    func = self.normalize_dictlike_arg(op_name, selected_obj, func)\n  File \"C:\\Users\\david\\Documents\\Cours M2\\marseille-data-analyst\\depot\\.venv\\Lib\\site-packages\\pandas\\core\\apply.py\", line 848, in normalize_dictlike_arg\n    raise KeyError(f\"Label(s) {list(cols)} do not exist\")\nKeyError: \"Label(s) ['est_maisons'] do not exist\"\n"
+      ],
+      "duree_modele_s": 4.912555000046268,
+      "duree_execution_s": 0.925975700141862,
+      "tokens_entree": 1319,
+      "tokens_sortie": 490
+    }
+  ]
+}

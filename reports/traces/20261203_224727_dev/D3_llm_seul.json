@@ -1,0 +1,19 @@
+{
+  "question": "D3",
+  "reference": 63.0,
+  "systeme": "llm_seul",
+  "valeur": 61,
+  "correct": "False",
+  "statut": "réponse directe",
+  "tentatives": 1,
+  "duree_s": 1.2,
+  "tokens_entree": 257,
+  "tokens_sortie": 54,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "reponse": "{\n  \"valeur\": 61,\n  \"explication\": \"La surface médiane des appartements de 3 pièces vendus dans le 5e arrondissement de Marseille en 2024 est de 61 m².\"\n}"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "question": "T8",
+  "reference": 2968.6467093150704,
+  "systeme": "boucle",
+  "valeur": 2997.9148360102317,
+  "correct": "False",
+  "statut": "échec",
+  "tentatives": 3,
+  "duree_s": 15.3,
+  "tokens_entree": 4685,
+  "tokens_sortie": 1902,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_type = df['type_local'] == 'Appartement'\n    mask_annee = df['annee'] == 2023\n    mask_arr = df['arrondissement'] == 4\n    mask_pieces = df['nombre_pieces_principales'] == 2.0\n    mask_valeur = df['valeur_fonciere'].notna() & (df['valeur_fonciere'] > 0)\n    mask_surface = df['surface_reelle_bati'].notna() & (df['surface_reelle_bati'] > 0)\n    \n    sub = df[mask_vente & mask_type & mask_annee & mask_arr & mask_pieces & mask_valeur & mask_surface]\n    \n    prix_m2 = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    valeur_moyenne = float(prix_m2.mean())\n    \n    ids = sub['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": valeur_moyenne,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 4,\n            \"type_bien\": \"Appartement\"\n        }\n    }",
+      "explication": "Calcul du prix moyen au m² en filtrant vectoriellement sur les ventes d'appartements de 2 pièces dans le 4e arrondissement pour l'année 2023.",
+      "resultat": {
+        "valeur": 4046.137880080158,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 4,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 289,
+        "nb_ids_distincts": 289
+      },
+      "problemes": [
+        "41 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 1.8986116999294609,
+      "duree_execution_s": 1.0049860998988152,
+      "tokens_entree": 1173,
+      "tokens_sortie": 423
+    },
+    {
+      "tentative": 2,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_valeur = df['valeur_fonciere'].notna() & (df['valeur_fonciere'] > 0)\n    mask_surface = df['surface_reelle_bati'].notna() & (df['surface_reelle_bati'] > 0)\n    mask_annee = df['annee'] == 2023\n    mask_arr = df['arrondissement'] == 4\n    mask_pieces = df['nombre_pieces_principales'] == 2.0\n\n    # Filtrer les lignes valides pour les appartements\n    is_app = (df['type_local'] == 'Appartement') & mask_valeur & mask_surface & mask_pieces\n    is_forbidden = df['type_local'].isin(['Appartement', 'Maison', 'Local industriel. commercial ou assimilé'])\n\n    # Compter le nombre d'appartements et de biens interdits par mutation\n    agg = df[mask_vente & mask_annee & mask_arr].groupby('id_mutation').agg(\n        nb_app=('type_local', lambda x: ((x == 'Appartement') & mask_valeur.loc[x.index] & mask_surface.loc[x.index] & (df.loc[x.index, 'nombre_pieces_principales'] == 2.0)).sum()),\n        has_forbidden=('type_local', lambda x: (is_forbidden.loc[x.index] & ~( (x == 'Appartement') & mask_valeur.loc[x.index] & mask_surface.loc[x.index] & (df.loc[x.index, 'nombre_pieces_principales'] == 2.0) )).any())\n    )\n\n    valid_mutations = agg[(agg['nb_app'] == 1) & (~agg['has_forbidden'])].index\n\n    sub = df[df['id_mutation'].isin(valid_mutations) & (df['type_local'] == 'Appartement') & mask_valeur & mask_surface & (df['nombre_pieces_principales'] == 2.0)]\n\n    prix_m2 = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    valeur_moyenne = float(prix_m2.mean())\n\n    ids = sub['id_mutation'].dropna().unique().tolist()\n\n    return {\n        \"valeur\": valeur_moyenne,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 4,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Le code filtre rigoureusement les mutations pour s'assurer qu'elles contiennent exactement un appartement de 2 pièces éligible et aucun autre bien résidentiel ou commercial en plus.",
+      "resultat": {
+        "valeur": 2997.9148360102317,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 4,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 249,
+        "nb_ids_distincts": 249
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 5.031217900104821,
+      "duree_execution_s": 2.753656500019133,
+      "tokens_entree": 1604,
+      "tokens_sortie": 747
+    },
+    {
+      "tentative": 3,
+      "code": "import numpy as np\nimport pandas as pd\n\ndef analyse(df):\n    mask_vente = df['nature_mutation'] == 'Vente'\n    mask_valeur = df['valeur_fonciere'].notna() & (df['valeur_fonciere'] > 0)\n    mask_surface = df['surface_reelle_bati'].notna() & (df['surface_reelle_bati'] > 0)\n    mask_annee = df['annee'] == 2023\n    mask_arr = df['arrondissement'] == 4\n    \n    # Un bien qualifiant est un appartement de 2 pièces, avec surface et prix valides\n    is_target = (df['type_local'] == 'Appartement') & mask_valeur & mask_surface & (df['nombre_pieces_principales'] == 2.0)\n    \n    # Un bien interdit est un autre appartement, une maison, ou un local commercial\n    is_other_appart = (df['type_local'] == 'Appartement') & ~is_target\n    is_maison = df['type_local'] == 'Maison'\n    is_local = df['type_local'] == 'Local industriel. commercial ou assimilé'\n    is_forbidden = is_other_appart | is_maison | is_local\n    \n    # On pré-filtre sur l'année et l'arrondissement\n    subset = df[mask_vente & mask_annee & mask_arr]\n    \n    # Aggrégation par mutation\n    agg = subset.groupby('id_mutation').agg(\n        nb_target=('type_local', lambda x: is_target.loc[x.index].sum()),\n        has_forbidden=('type_local', lambda x: is_forbidden.loc[x.index].any())\n    )\n    \n    # Exactement un appartement cible et aucun bien interdit\n    valid_mutations = agg[(agg['nb_target'] == 1) & (~agg['has_forbidden'])].index\n    \n    # Extraire la ligne exacte du bien cible pour chaque mutation valide\n    sub = df[df['id_mutation'].isin(valid_mutations) & is_target]\n    \n    prix_m2 = sub['valeur_fonciere'] / sub['surface_reelle_bati']\n    valeur_moyenne = float(prix_m2.mean())\n    \n    ids = sub['id_mutation'].dropna().unique().tolist()\n    \n    return {\n        \"valeur\": valeur_moyenne,\n        \"unite\": \"eur_m2\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2023,\n            \"arrondissement\": 4,\n            \"type_bien\": \"Appartement\"\n        }\n    }\n",
+      "explication": "Correction de la logique de filtrage pour s'assurer qu'aucun autre appartement (même de surface différente) ou local interdit n'est présent dans la mutation.",
+      "resultat": {
+        "valeur": 2997.9148360102317,
+        "unite": "eur_m2",
+        "filtres": {
+          "annee": 2023,
+          "arrondissement": 4,
+          "type_bien": "Appartement"
+        },
+        "nb_ids": 249,
+        "nb_ids_distincts": 249
+      },
+      "problemes": [
+        "1 ventes ne sont pas des ventes d'un(e) Appartement au sens des définitions (exactement un bien de ce type, aucun autre appartement, maison ou local, prix renseigné et surface > 0)."
+      ],
+      "duree_modele_s": 2.3328805998899043,
+      "duree_execution_s": 1.2080814000219107,
+      "tokens_entree": 1908,
+      "tokens_sortie": 732
+    }
+  ]
+}

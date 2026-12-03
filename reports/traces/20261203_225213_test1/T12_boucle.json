@@ -1,0 +1,36 @@
+{
+  "question": "T12",
+  "reference": 15694,
+  "systeme": "boucle",
+  "valeur": 15694,
+  "correct": true,
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 4.4,
+  "tokens_entree": 1158,
+  "tokens_sortie": 206,
+  "erreur": null,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "import pandas as pd\n\ndef analyse(df):\n    mask = (df['nature_mutation'] == 'Vente') & (df['annee'] == 2025)\n    filtered_df = df[mask]\n    ids = filtered_df['id_mutation'].dropna().unique().tolist()\n    return {\n        \"valeur\": len(ids),\n        \"unite\": \"nombre\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2025,\n            \"arrondissement\": None,\n            \"type_bien\": None\n        }\n    }\n",
+      "explication": "On filtre le DataFrame pour garder les lignes où la nature de la mutation est 'Vente' et l'année 2025, puis on compte les identifiants de mutation uniques correspondants.",
+      "resultat": {
+        "valeur": 15694,
+        "unite": "nombre",
+        "filtres": {
+          "annee": 2025,
+          "arrondissement": null,
+          "type_bien": null
+        },
+        "nb_ids": 15694,
+        "nb_ids_distincts": 15694
+      },
+      "problemes": [],
+      "duree_modele_s": 3.4472990999929607,
+      "duree_execution_s": 0.8427405999973416,
+      "tokens_entree": 1158,
+      "tokens_sortie": 206
+    }
+  ]
+}

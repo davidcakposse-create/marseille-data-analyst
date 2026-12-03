@@ -1,0 +1,37 @@
+question,systeme,reference,valeur,correct,statut,tentatives,duree_s,tokens_entree,tokens_sortie,erreur,verifie,verifie_mais_faux
+T1,llm_seul,3212.8339140534263,3524.0,False,réponse directe,1.0,4.9,256.0,67.0,,False,False
+T1,un_coup,3212.8339140534263,3214.285714285714,True,échec,1.0,8.7,1169.0,567.0,,False,False
+T1,boucle,3212.8339140534263,3212.8339140534263,True,vérifié,3.0,16.8,5172.0,1991.0,,True,False
+T2,llm_seul,5371.71052631579,4550.0,False,réponse directe,1.0,2.5,255.0,78.0,,False,False
+T2,un_coup,5371.71052631579,5396.644295302013,True,échec,1.0,9.3,1168.0,407.0,,False,False
+T2,boucle,5371.71052631579,,False,erreur,,,,,ConnectError: [Errno 11001] getaddrinfo failed,False,False
+T3,llm_seul,13.018224226521124,12.5,False,réponse directe,1.0,10.0,266.0,62.0,,False,False
+T3,un_coup,13.018224226521124,13.02,True,vérifié,1.0,3.3,1179.0,634.0,,True,False
+T3,boucle,13.018224226521124,13.02,True,vérifié,2.0,56.0,3581.0,1577.0,,True,False
+T4,llm_seul,2535.7142857142853,2405.0,False,réponse directe,1.0,1.3,274.0,82.0,,False,False
+T4,un_coup,2535.7142857142853,,False,échec,1.0,87.6,1187.0,518.0,,False,False
+T4,boucle,2535.7142857142853,2535.7142857142853,True,vérifié,2.0,10.0,3303.0,1105.0,,True,False
+T5,llm_seul,7.0,8.0,False,réponse directe,1.0,1.2,252.0,67.0,,False,False
+T5,un_coup,7.0,7.0,True,échec,1.0,3.7,1165.0,381.0,,False,False
+T5,boucle,7.0,7.0,True,vérifié,2.0,20.4,3141.0,955.0,,True,False
+T6,llm_seul,1232.0,1824.0,False,réponse directe,1.0,3.0,246.0,52.0,,False,False
+T6,un_coup,1232.0,1392.0,False,échec,1.0,3.7,1159.0,251.0,,False,False
+T6,boucle,1232.0,1232.0,True,vérifié,3.0,95.2,4650.0,1437.0,,True,False
+T7,llm_seul,480000.0,420000.0,False,réponse directe,1.0,1.1,253.0,65.0,,False,False
+T7,un_coup,480000.0,489950.0,False,échec,1.0,4.0,1166.0,323.0,,False,False
+T7,boucle,480000.0,530000.0,False,vérifié,1.0,26.7,1166.0,684.0,,True,True
+T8,llm_seul,2968.6467093150704,3420.0,False,réponse directe,1.0,7.9,260.0,96.0,,False,False
+T8,un_coup,2968.6467093150704,4046.137880080158,False,échec,1.0,45.4,1173.0,434.0,,False,False
+T8,boucle,2968.6467093150704,2968.6467093150704,True,vérifié,3.0,80.7,5019.0,2024.0,,True,False
+T9,llm_seul,69.01392757660167,34.2,False,réponse directe,1.0,1.7,261.0,65.0,,False,False
+T9,un_coup,69.01392757660167,0.0,False,échec,1.0,26.4,1174.0,646.0,,False,False
+T9,boucle,69.01392757660167,0.0,False,vérifié,2.0,36.9,3048.0,1249.0,,True,True
+T10,llm_seul,311.0,0.0,False,réponse directe,1.0,0.7,251.0,52.0,,False,False
+T10,un_coup,311.0,311.0,True,vérifié,1.0,8.3,1164.0,227.0,,True,False
+T10,boucle,311.0,311.0,True,vérifié,1.0,7.2,1164.0,244.0,,True,False
+T11,llm_seul,870.0,0.0,False,réponse directe,1.0,6.6,258.0,69.0,,False,False
+T11,un_coup,870.0,870.0,True,vérifié,1.0,2.8,1171.0,247.0,,True,False
+T11,boucle,870.0,870.0,True,vérifié,1.0,3.2,1171.0,208.0,,True,False
+T12,llm_seul,15694.0,0.0,False,réponse directe,1.0,5.4,245.0,48.0,,False,False
+T12,un_coup,15694.0,15694.0,True,vérifié,1.0,2.0,1158.0,208.0,,True,False
+T12,boucle,15694.0,15694.0,True,vérifié,2.0,29.0,2506.0,407.0,,True,False
