@@ -1,0 +1,6 @@
+pandas
+pyarrow
+matplotlib
+google-genai
+python-dotenv
+streamlit
