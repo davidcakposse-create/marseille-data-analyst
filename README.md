@@ -58,47 +58,7 @@ On compare l'exactitude, le temps total (corrections comprises) et le nombre de 
 Le coût API est de 0 € (offre gratuite) ; les tokens donnent le coût en cas d'offre payante.
 Il n'y a aucune attente d'une personne dans la boucle.
 
-### Résultats (test2 : 10 questions jamais vues pendant la mise au point)
-
-| Système | Réponses exactes | Réponses vérifiées | Vérifiées mais fausses | Temps moyen | Tokens (entrée / sortie) |
-|---|---|---|---|---|---|
-| Modèle seul | 2 / 10 | - | - | 4,8 s | 2 579 / 667 |
-| Code en un coup | 8 / 10 | 5 | 0 | 10,6 s | 13 209 / 5 749 |
-| Boucle | 8 / 10 | 7 | 0 | 13,1 s | 30 236 / 10 468 |
-
-Ce qu'on en retient :
-- sans les données, le modèle invente ses chiffres (2 bonnes réponses sur 10) ;
-- la boucle ne donne pas plus de bonnes réponses que le code en un coup, mais elle en fait
-  **vérifier** davantage (7 contre 5), et aucune réponse vérifiée n'est fausse.
-  Quand la boucle ne peut pas vérifier sa réponse, elle le dit ;
-- elle coûte environ 2 fois plus de tokens et un peu plus de temps.
-
-Les 3 échecs de la boucle : deux fois le modèle a gardé des ventes « maison + local commercial »
-exclues par la définition (N4, N8), et une fois il n'a pas réussi à calculer la part de ventes
-avec dépendance (N6). Les vérifications l'ont signalé à chaque fois.
-
-Historique (`reports/`) : sur le premier jeu de test (test1), la boucle avait validé deux réponses
-fausses (ventes oubliées, part à 0 %). Nous avons alors ajouté le contrôle des ventes oubliées et le
-recalcul de la statistique. Comme ces changements ont été faits en regardant test1, nous avons
-écrit un nouveau jeu de questions (test2) pour la mesure finale.
-
-Les réponses de référence ont été recalculées une seconde fois avec un code écrit séparément :
-les 25 valeurs sont identiques.
-
-### Exemples de traces (`reports/traces/20261203_233051_test2/`)
-
-- Cas normal, `N5_boucle.json` : « Dans quel arrondissement a-t-on vendu le plus d'appartements
-  en 2023 ? ». Tentative 1 : le code plante (`'DataFrame' object is not callable`). L'erreur est
-  renvoyée au modèle. Tentative 2 : 8e arrondissement, vérifié, exact. Le code en un coup donne
-  aussi 8, mais sa réponse ne passe pas la vérification.
-- Correction d'une erreur de données, `N1_boucle.json` : la tentative 1 garde une vente de deux
-  appartements (un dans le 13e, un dans le 9e). La vérification le signale avec les lignes en
-  exemple, la tentative 2 l'enlève et donne la bonne médiane.
-- Cas difficile, `N4_boucle.json` : la tentative 1 dépasse 30 s, les tentatives 2 et 3 gardent
-  2 ventes « maison + local commercial ». Le chiffre (95 m²) est juste, mais la boucle s'arrête
-  après 3 tentatives sans le déclarer vérifié.
-
-Les exécutions de la page de démo sont enregistrées dans `reports/traces/app/`.
+Les résultats et les traces des exécutions sont enregistrés dans `reports/`.
 
 ## Notions du cours utilisées
 
@@ -109,19 +69,6 @@ Les exécutions de la page de démo sont enregistrées dans `reports/traces/app/
 - évaluation : réponses de référence fixées avant, jeux de mise au point et de test séparés,
   comparaison avec des baselines (qualité, temps, tokens), usage inconnu noté « inconnu » et pas 0,
   échecs rapportés tels quels.
-
-## Limites
-
-- Le modèle n'arrive pas toujours à appliquer la définition d'une vente (N4, N8) ni à calculer
-  une part (N6).
-- Environ 1 % des ventes d'appartements et 4 % des ventes de maisons ont plusieurs lignes
-  identiques pour le même type de bien (peut-être un seul bien répété). Notre définition les
-  exclut ; les références et les vérifications suivent la même règle.
-- Les moyennes sont sensibles aux prix aberrants (une centaine de ventes d'appartements à moins
-  de 100 €/m²). Les médianes le sont beaucoup moins.
-- Le temps dépend des serveurs de Gemini : un appel a pris 42 s le 4 décembre au matin, contre
-  2 à 6 s d'habitude.
-- 10 questions de test : c'est peu pour mesurer finement les différences entre systèmes.
 
 ## Installation
 
