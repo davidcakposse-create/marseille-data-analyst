@@ -1,0 +1,34 @@
+{
+  "question": "Quel est le prix médian au m² des appartements vendus dans le 8e arrondissement en 2024 ?",
+  "statut": "vérifié",
+  "tentatives": 1,
+  "duree_s": 43.63975359988399,
+  "tokens_entree": 1319,
+  "tokens_sortie": 532,
+  "trace": [
+    {
+      "tentative": 1,
+      "code": "def analyse(df):\n    df_vente = df[df['nature_mutation'].eq('Vente') & df['valeur_fonciere'].notna() & df['surface_reelle_bati'].gt(0)]\n    comptes = df_vente.pivot_table(index='id_mutation', columns='type_local', values='surface_reelle_bati', aggfunc='count', fill_value=0)\n    valide_app = (comptes['Appartement'].eq(1)) & (comptes.get('Maison', 0).eq(0)) & (comptes.get('Local industriel. commercial ou assimilé', 0).eq(0))\n    ids_valides = valide_app[valide_app].index\n    df_app = df_vente[df_vente['id_mutation'].isin(ids_valides) & df_vente['type_local'].eq('Appetement') if 'Appetement' in df_vente['type_local'].values else df_vente['id_mutation'].isin(ids_valides) & df_vente['type_local'].eq('Appartement')]\n    df_cible = df_app[df_app['annee'].eq(2024) & df_app['arrondissement'].eq(8)]\n    prix_m2 = df_cible['valeur_fonciere'] / df_cible['surface_reelle_bati']\n    valeur_mediane = float(prix_m2.median())\n    ids = df_cible['id_mutation'].unique().tolist()\n    return {\n        \"valeur\": valeur_mediane,\n        \"unite\": \"eur_m2\",\n        \"statistique\": \"mediane\",\n        \"ids_ventes\": ids,\n        \"filtres\": {\n            \"annee\": 2024,\n            \"arrondissement\": 8,\n            \"type_bien\": \"Appartement\",\n            \"pieces\": None,\n            \"autre_condition\": None\n        }\n    }",
+      "explication": "Filtrage des ventes d'appartements uniques dans le 8e arrondissement pour l'année 2024, calcul du prix au m² et de sa médiane.",
+      "resultat": {
+        "valeur": 4285.714285714285,
+        "unite": "eur_m2",
+        "statistique": "mediane",
+        "filtres": {
+          "annee": 2024,
+          "arrondissement": 8,
+          "type_bien": "Appartement",
+          "pieces": null,
+          "autre_condition": null
+        },
+        "nb_ids": 1070,
+        "nb_ids_distincts": 1070
+      },
+      "problemes": [],
+      "duree_modele_s": 41.6495974001009,
+      "duree_execution_s": 1.4199922000989318,
+      "tokens_entree": 1319,
+      "tokens_sortie": 532
+    }
+  ]
+}

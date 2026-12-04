@@ -3,7 +3,8 @@
 Source : DVF géolocalisées (Etalab), https://files.data.gouv.fr/geo-dvf/latest/csv/
 Département 13, années 2021 à 2025. Fichiers téléchargés le 3 décembre 2026.
 
-Les fichiers bruts vont dans `data/raw/` (non suivi par Git) :
+Les fichiers bruts vont dans `data/raw/` (non suivi par Git). Depuis le dossier du projet
+(sous Windows, dans Git Bash) :
 
 ```sh
 mkdir data/raw
