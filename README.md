@@ -1,110 +1,53 @@
-# Marseille Data Analyst
+# Marseille Data Analyst: an LLM agent that writes, runs and verifies pandas code
 
-Projet du hackathon du cours « Large Language Models in Data Science » (M2, Aix-Marseille Université), 4 décembre 2026.
+*Built in December 2026 over 2 days.*
 
-## Équipe
+Answers quantitative questions about the Marseille property market (for example *"What is the median price per m² of flats in the 8th arrondissement in 2024?"*) without letting the language model invent numbers: the model writes the analysis code, the code runs on the real data, independent checks verify the result, and the model fixes its code when a check fails.
 
-- David Cakposse
-- (à compléter)
+*M2 Data Science project, course "Large Language Models in Data Science", Aix-Marseille University (Dec. 2026). The detailed documentation is in French: [README.fr.md](README.fr.md).*
 
-## Le problème
+## Data
 
-On veut répondre à des questions chiffrées sur l'immobilier à Marseille, par exemple :
+French open data **DVF** (*Demandes de valeurs foncières*, data.gouv.fr), restricted to Marseille, 2021 to 2025: **198,722 rows, 91,310 sales**, stored as Parquet. The main trap is handled explicitly: one sale can span several rows (flat, cellar, parking space) with the price repeated on each row.
 
-> Quel est le prix médian au m² des appartements dans le 8e arrondissement en 2024 ?
+## How it works
 
-Un LLM seul répond souvent de mémoire et se trompe. Ici, le modèle écrit le code d'analyse, on l'exécute sur les vraies données, on vérifie le résultat, et il corrige son code si la vérification échoue.
+1. Gemini receives the question, the data schema and the definitions, and writes a pandas function `analyse(df)` (structured JSON output). The function returns the value, the list of sales used and the filters applied.
+2. The code runs in a **separate process with a 30 s time limit**.
+3. **Five checks in plain Python, without the model:** each sale counted once; the listed sales match the announced filters and property type; no matching sale is missing; the statistic recomputed on the listed sales gives the same value; the value is plausible.
+4. If a check fails, the problem (with example rows) is sent back to the model, which corrects its code (at most 3 attempts).
+5. The user gets the answer, a chart and the full trace of the computation, or a clear message when the result could not be verified.
 
-Pour qui : une personne qui a besoin d'un chiffre fiable sur le marché marseillais sans écrire de code
-(un acheteur ou un vendeur, un journaliste local, un chargé d'études d'une collectivité).
-Elle obtient la valeur, les ventes utilisées et la trace du calcul, ou un message clair quand
-le résultat n'a pas pu être vérifié.
+## Evaluation
 
-## Les données
+Three systems on the same questions, same model, temperature 0, reference answers computed before running the systems:
 
-Demandes de valeurs foncières (DVF), data.gouv.fr, filtrées sur Marseille (codes commune 13201 à 13216).
-Les fichiers bruts ne sont pas dans le dépôt. Pour les récupérer : voir `data/README.md`.
+| System | Correct (test set, 10 questions) |
+|---|---|
+| Model alone (answers from memory) | 2/10 |
+| Code written once, no correction | 8/10 (5 would pass the checks) |
+| **Full loop (code, checks, correction)** | **8/10, 7 verified, 0 verified-but-wrong**, 13 s on average |
 
-## Fonctionnement
+On a second set of 12 questions: 9/12 correct, with 2 answers verified but wrong, reported as such. Accuracy, total time and token usage are logged for every run in `reports/`.
 
-1. Le modèle reçoit la question, le schéma des données et les définitions, puis écrit une fonction pandas
-   `analyse(df)`. Elle renvoie la valeur, mais aussi la liste des ventes utilisées et les filtres appliqués.
-2. Le code est exécuté dans un processus séparé (30 s maximum).
-3. Des vérifications sont faites en Python, sans le modèle (`src/checks.py`) :
-   - chaque vente n'est comptée qu'une fois (une vente peut occuper plusieurs lignes) ;
-   - les ventes listées respectent les filtres annoncés et la définition du type de bien ;
-   - aucune vente qui respecte ces filtres n'a été oubliée ;
-   - en recalculant la médiane ou la moyenne sur les ventes listées, on retrouve la valeur ;
-   - la valeur est plausible.
-4. Si une vérification échoue, le problème (avec des exemples de lignes) est renvoyé au modèle,
-   qui corrige son code. 3 tentatives au maximum.
-5. On renvoie la réponse, un graphique des ventes retenues et la trace des tentatives.
+## Stack
 
-## Comparaison
+Python, pandas, PyArrow, Gemini API (structured output), Streamlit, matplotlib, pytest.
 
-Trois systèmes, sur les mêmes questions, avec le même modèle (`gemini-3.5-flash-lite`) :
+## Running
 
-- **modèle seul** : il répond directement, sans les données ;
-- **code en un coup** : il écrit le code une seule fois, sans correction (on note seulement
-  si la vérification serait passée) ;
-- **boucle** : notre système.
-
-Le modèle est un modèle Gemini rapide, utilisable avec l'offre gratuite. Température 0.
-Mettre tout le fichier dans le prompt n'est pas possible (près de 200 000 lignes) : la baseline
-« code en un coup » permet de mesurer ce qu'apportent la vérification et la correction.
-
-Les réponses de référence sont calculées avant de lancer les systèmes (`src/questions.py`).
-On compare l'exactitude, le temps total (corrections comprises) et le nombre de tokens.
-Le coût API est de 0 € (offre gratuite) ; les tokens donnent le coût en cas d'offre payante.
-Il n'y a aucune attente d'une personne dans la boucle.
-
-Les résultats et les traces des exécutions sont enregistrés dans `reports/`.
-
-## Notions du cours utilisées
-
-- appel à l'API Gemini avec sortie JSON structurée ;
-- génération de code pandas exécuté par un outil (processus séparé, limite de temps) ;
-- boucle d'agent : action, observation, vérification indépendante, correction, arrêt
-  (réponse vérifiée ou 3 tentatives) ;
-- évaluation : réponses de référence fixées avant, jeux de mise au point et de test séparés,
-  comparaison avec des baselines (qualité, temps, tokens), usage inconnu noté « inconnu » et pas 0,
-  échecs rapportés tels quels.
-
-## Installation
-
-```sh
-python -m venv .venv
-.venv\Scripts\Activate.ps1        # Windows
+```bash
 pip install -r requirements.txt
+cp .env.example .env          # add a Gemini API key
+python -m src.prepare_data    # download and prepare DVF (see data/README.md)
+streamlit run app.py
 ```
 
-Copier `.env.example` en `.env` et y mettre sa clé Gemini.
+## Layout
 
-## Lancement
-
-```sh
-python -m src.prepare_data              # une fois, après le téléchargement (data/README.md)
-streamlit run app.py                    # la démo
-python -m src.evaluate --split test2    # la comparaison avec les baselines
-python -m pytest                        # tests des vérifications (sans appel au modèle)
 ```
-
-## Organisation
-
-```text
-app.py                 page de démo (Streamlit)
-src/prepare_data.py    filtre Marseille et enregistre les données en parquet
-src/data.py            chargement, schéma envoyé au modèle, définitions communes
-src/llm.py             appel à Gemini (réponse JSON, temps, tokens)
-src/runner.py          exécution du code écrit par le modèle (processus séparé, 30 s max)
-src/checks.py          vérifications en Python, sans le modèle
-src/agent.py           la boucle : code -> exécution -> vérification -> correction
-src/baselines.py       baseline « modèle seul »
-src/questions.py       questions d'évaluation et réponses de référence
-src/evaluate.py        comparaison des trois systèmes
-tests/                 tests des vérifications
-reports/               résultats et traces
+app.py         Streamlit interface
+src/           agent loop, LLM calls, sandboxed runner, checks, baselines, evaluation
+tests/         pytest suite
+reports/       results and execution traces
 ```
-
-Le code écrit par le modèle tourne dans un processus séparé avec une limite de temps,
-mais ce n'est pas un bac à sable : il a les mêmes droits que l'utilisateur.

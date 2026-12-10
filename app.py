@@ -58,7 +58,7 @@ if st.button("Analyser", type="primary") and question:
             texte = f"{int(valeur)}{'er' if int(valeur) == 1 else 'e'} arrondissement"
         elif unite:
             texte = f"{texte} {unite}"
-        st.success(f"**{texte}**, vérifié en {sortie['tentatives']} tentative(s)")
+        st.success(f"**{texte}** : vérifié en {sortie['tentatives']} tentative(s)")
     else:
         st.error(f"Pas de réponse vérifiée après {sortie['tentatives']} tentatives. "
                  "Le dernier résultat n'est pas fiable.")
@@ -83,7 +83,7 @@ if st.button("Analyser", type="primary") and question:
     st.subheader("Trace de la boucle")
     for t in sortie["trace"]:
         ok = not t["problemes"]
-        with st.expander(f"Tentative {t['tentative']}, {'vérification OK' if ok else 'échec'}", expanded=not ok):
+        with st.expander(f"Tentative {t['tentative']} : {'vérification OK' if ok else 'échec'}", expanded=not ok):
             st.write(t.get("explication") or "")
             st.code(t["code"], language="python")
             st.write("Résultat :", t["resultat"])
