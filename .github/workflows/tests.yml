@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pandas pyarrow pytest
+      - name: Download DVF data (Etalab open data)
+        run: |
+          mkdir -p data/raw
+          for y in 2021 2022 2023 2024 2025; do
+            curl -sSL -o data/raw/dvf_13_$y.csv.gz https://files.data.gouv.fr/geo-dvf/latest/csv/$y/departements/13.csv.gz
+          done
+      - name: Prepare data
+        run: python -m src.prepare_data
+      - name: Run tests
+        run: python -m pytest -q

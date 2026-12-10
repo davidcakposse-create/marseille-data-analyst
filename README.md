@@ -1,10 +1,10 @@
 # Marseille Data Analyst: an LLM agent that writes, runs and verifies pandas code
 
-*Built in December 2026 over 2 days.*
+[![tests](https://github.com/davidcakposse-create/marseille-data-analyst/actions/workflows/tests.yml/badge.svg)](https://github.com/davidcakposse-create/marseille-data-analyst/actions/workflows/tests.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 Answers quantitative questions about the Marseille property market (for example *"What is the median price per m² of flats in the 8th arrondissement in 2024?"*) without letting the language model invent numbers: the model writes the analysis code, the code runs on the real data, independent checks verify the result, and the model fixes its code when a check fails.
 
-*M2 Data Science project, course "Large Language Models in Data Science", Aix-Marseille University (Dec. 2026). The detailed documentation is in French: [README.fr.md](README.fr.md).*
+*M2 Data Science project, course "Large Language Models in Data Science", Aix-Marseille University, December 2026 (2 days). The detailed documentation is in French: [README.fr.md](README.fr.md).*
 
 ## Data
 
